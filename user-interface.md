@@ -56,3 +56,11 @@ Tell users where are they out of the current options
 ## Reference
 
 - Refactoring UI
+
+## Enterprise UI Patterns
+
+<https://ant.design>
+
+<https://www.carbondesignsystem.com>
+
+<https://m3.material.io>

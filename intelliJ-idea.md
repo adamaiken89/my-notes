@@ -71,9 +71,10 @@
 
 #### Quick Fix and Refactor
 
-- Use `Alt+Enter` for context-aware code fixes and suggestion, including implementing unimplemented methods, importing missing classes, and converting loops/lambdas.
+- Use `Alt+Enter` for context-aware code fixes and suggestions, including implementing unimplemented methods, importing
+- missing classes, and converting loops/lambdas.
 
-> Pro Tip: Right-click a method or class for "Refactor" menu – use "Rename",
+> Pro Tip: Right-click a method or class for "Refactor" menu - use "Rename",
   "Change Signature", "Move", etc.
 
 ## Plugins

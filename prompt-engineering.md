@@ -1,118 +1,86 @@
-# Prompt Engineering
+# Prompt Engineering Skill — Idea Note
 
-- LLM produces non-deterministic result, skilled LLM way can ensure a good result from prompt consistently
-- LLM has a cut-off date
+## Core idea
+A prompting workflow for requirement-first thinking. Before proposing any solution, frame the requirement, generate candidate ideas, compare them adversarially, and score how well the difference is understood.
 
-## Randomness
+## Why
+Agents jump to solutions too early. Requirement framing + explicit difference scoring forces understanding first.
 
-### Temperature
+## Workflow
 
-0 - deterministic 2 - chaotic
+1. **Requirement framing**
+   - Write the general task idea as a standalone statement.
+   - Capture: goal, audience, constraints, success criteria, assumptions, unknowns.
+   - No solution language.
 
-### Top-P
+2. **Idea matching**
+   - Generate candidate task ideas that could satisfy the framed requirement.
+   - Map each candidate to the requirement point by point.
+   - Mark covered / partial / missing.
 
-Cumulative Alternate Cutoff
+3. **Grilling comparison**
+   - Invoke the existing `grilling` skill on each candidate vs the requirement.
+   - Surface hidden assumptions, scope drift, ambiguity, unstated constraints.
+   - Output a difference list per candidate.
 
-#### Top-K
+4. **Score the difference (understanding, not solution quality)**
+   - Rubric 0–4:
 
-## Tokens
+   | Score | Meaning |
+   |---|---|
+   | 0 | No framing; jumps straight to a solution |
+   | 1 | Restates surface request; misses constraints and assumptions |
+   | 2 | Goal + constraints captured; some assumptions explicit; gaps listed |
+   | 3 | Clean separation of requirement vs candidate idea; gaps + open questions; no solution proposed |
+   | 4 | Score 3 + falsifiable acceptance checks + confirmed with user; mismatch predictable |
 
-1 token = 0.75 word
+   - Optional dimensions: constraint coverage, assumption surfacing, gap clarity, solution restraint.
+   - Report score, evidence, confidence.
 
-cumulative tokens = input + output history
+5. **Gate**
+   - Stop after the difference report.
+   - Do **not** propose a solution until the user confirms the understanding is correct.
 
-## Context Window
+## Famous skills to illustrate
 
-- Max tokens can remember
+- **Requirement framing**
+  - Amazon Working Backwards PR/FAQ
+  - RFC / ADR documents
+  - User story + acceptance criteria
+  - Jobs-to-be-Done
+  - Shape Up pitch
+  - Least-to-most prompting (solve easier sub-requirements first)
+- **Idea matching**
+  - Double Diamond (diverge then converge)
+  - "How Might We" questions
+  - Design Sprint Crazy 8s + dot voting
+  - Prompt chaining (separate stages, don't stuff into one prompt)
+- **Grilling comparison**
+  - Socratic questioning
+  - Red team / pre-mortem
+  - Steelmanning
+  - Five Whys
+  - Existing `grilling` skill
+- **Score understanding**
+  - Feynman technique (explain back simply)
+  - Analytic rubric scoring / LLM-as-a-judge
+  - Gap analysis
+  - Chain-of-Verification / self-critique (Reflexion)
+- **Anti-premature-solution**
+  - Design Thinking: understand before ideate
+  - XY problem detection
+  - Problem-first, solution-later
 
-## Generative AI
+## Example
 
-It is a refined method to solve complex problems
+General idea: "Make onboarding docs better."
 
-- Machine Learning (build a model based on training data)
-- Deep Learning (the model structure is in network of neural)
-- Probability distribution
+Candidate A: "Rewrite README."
+Candidate B: "Add a getting-started tutorial."
+Candidate C: "Interview new hires about confusion points first."
 
-Predictive ML Model
+Grilling finds A/B assume docs are the real problem; C aligns better with an unstated diagnosis requirement. Score understanding gap before picking anything. Stop and ask user.
 
--> training code & labelled data
--> structure and processed for ML Model
-
-GenAI learns from nature language, video, images
-
-y = f(x)
-
-f = model x = input y = output
-
-foundation model
-
-<https://sgoldfarb2.github.io/practical-prompt-engineering> FrontendMaster Course - Practical Prompt Engineering
-
-## Prompts
-
-### Zero Shot Prompt
-
-- rely on model knowledge
-- very bad on long prompts
-- common tasks focus
-
-Good
-
-- Translation
-- General Knowledge
-- simple script to do a single thing
-- Fix a line of bug in a program
-- Polish existing message
-
-Bad
-
-- Analysis
-- series of tasks
-- Programming on a product
-
-### One Shot Prompt
-
-Give an example and let the model learns it - you have full confident on this example Generative Work
-
-Good
-
-- Writing a guided, structural message
-
-Bad
-
-- More context, more text to input
-
-### Few Shot Prompt
-
-- provides a few examples, while you are not sure the actual styles and logic of it
-- variety of level of examples, e.g. for programming
-  - languages specification
-  - programming style (OOP / functional)
-  - with-(out) test cases
-  - tools selected
-
-Bad
-
-- More context does not necessarily generate a better result and it can be inconsistent
-
-## Context Placement
-
-Importance
-
-- Beginner > End > Middle
-
-## Structural Output
-
-Consistent Form
-
-## Chain of Thought
-
-Magic Sentence of first line
-
-`Let's think step by step`
-
-## Favouritism
-
-- Toss a coin? (Randomness)
-
-<https://www.ibm.com/think/prompt-engineering> Prompt Engineering Guide
+## Next
+- Draft the note into the repo if wanted (location/path TBD).
+- Optionally turn it into an executable skill file later.
