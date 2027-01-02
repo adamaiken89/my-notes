@@ -1,77 +1,53 @@
 # AWS Cloud Practitioner
 
-Study notes for AWS Cloud Practitioner: cloud concepts, core services, security, pricing, and architecture.
+AWS Cloud Practitioner 溫習筆記：雲端概念、核心服務、安全、定價與架構。
 
-> Scope note: AWS prices, free-tier offers, service names, and certification details change. Verify time-sensitive
-> facts against current AWS documentation and the official exam guide. Last reviewed: 2027-01-02.
+> 範圍註記：價格、免費層、服務名稱與認證細節會變，時效性內容以最新 AWS 文件及官方考試指南為準。最後覆核：
+> 2027-01-02。
 
-## Cloud Computing Fundamentals
+## 雲端運算基礎
 
-### NIST characteristics
+NIST 五特徵：on-demand self-service、broad network access、resource pooling、rapid elasticity、measured service。
 
-- On-demand self-service
-- Broad network access
-- Resource pooling
-- Rapid elasticity
-- Measured service
+| 模式        | 說明                                           |
+| ----------- | ---------------------------------------------- |
+| **Private** | 專屬單一組織                                   |
+| **Public**  | 供應商共享基礎設施（AWS、Azure、Google Cloud） |
+| **Hybrid**  | 私有與公有環境相連的組合                       |
 
-### Deployment models
+| 模式     | 說明                           | 例子              |
+| -------- | ------------------------------ | ----------------- |
+| **IaaS** | 租用運算、儲存、網絡等基礎設施 | EC2               |
+| **PaaS** | 管理應用程式，不用管底層平台   | Elastic Beanstalk |
+| **SaaS** | 直接使用完成的應用程式         | Gmail             |
 
-- **Private cloud**: dedicated to one organization.
-- **Public cloud**: shared provider infrastructure (AWS, Azure, Google Cloud).
-- **Hybrid cloud**: connected combination of private and public environments.
+商業效益：CAPEX 轉 OPEX、規模經濟、不用猜容量、提升速度與敏捷度、快速拓展全球、專注應用而非數據中心維運。
 
-### Service models
+責任共擔：**AWS** 負責雲端*本身*的安全（設施、硬件、託管基礎設施、AWS 營運的服務）；**客戶**負責雲端*內*的安全
+（資料、身分權限、設定、訪客系統修補、加密選擇）；意識培訓、設定管理、修補管理按服務模式**共用**。
 
-- **IaaS**: rent infrastructure such as compute, storage, and networking (for example EC2).
-- **PaaS**: manage applications without managing the underlying platform (for example Elastic Beanstalk).
-- **SaaS**: consume a finished application (for example Gmail).
+## 全球基礎設施
 
-### Business benefits
+| 概念                       | 說明                                    |
+| -------------------------- | --------------------------------------- |
+| **Region**                 | 含多個 Availability Zone 的地理區域     |
+| **Availability Zone (AZ)** | Region 內互相隔離的數據中心群           |
+| **Edge location / PoP**    | CloudFront、Route 53 等使用的邊緣節點   |
+| **Local Zone**             | 靠近使用者的 Region 延伸                |
+| **Wavelength**             | 電信 5G 網絡邊緣的基礎設施              |
+| **Outposts**               | 放在客戶設施的 AWS 硬件，供混合工作負載 |
 
-- Trade upfront capital expense (CAPEX) for variable operating expense (OPEX).
-- Benefit from economies of scale.
-- Stop guessing capacity; scale with demand.
-- Increase speed and agility.
-- Go global quickly.
-- Focus on applications instead of data-center operations.
+選 Region 考慮：合規、延遲、可用服務、成本。全球服務：IAM、Route 53、CloudFront、WAF；Region 範圍：EC2、VPC、
+RDS、DynamoDB。
 
-### Shared responsibility model
+## IAM 與身分
 
-- **AWS is responsible for security _of_ the cloud**: physical facilities, hardware, managed infrastructure, and the
-  services AWS operates.
-- **The customer is responsible for security _in_ the cloud**: data, identities and permissions, configuration,
-  patching of guest systems, and encryption choices.
-- Some areas are shared, such as awareness and training, configuration management, and patch management depending on the
-  service model.
-
-## Global Infrastructure
-
-- **Region**: geographic area containing multiple Availability Zones.
-- **Availability Zone (AZ)**: isolated group of data centers within a Region.
-- **Edge location / point of presence**: used by services such as CloudFront and Route 53.
-- **Local Zone**: extension of a Region closer to users.
-- **Wavelength**: infrastructure at the edge of telecom 5G networks.
-- **Outposts**: AWS hardware in a customer facility for hybrid workloads.
-
-Choose a Region based on compliance, latency to users, available services, and cost.
-
-Global services include IAM, Route 53, CloudFront, and WAF. Region-scoped examples include EC2, VPC, RDS, and DynamoDB.
-
-## IAM and Identity
-
-- **Root user**: complete account access; use only for tasks that require it, enable MFA, and avoid daily use.
-- **IAM user**: long-term identity for a person or workload; can have console passwords or access keys.
-- **IAM group**: collection of users; groups cannot contain other groups.
-- **IAM role**: identity with temporary credentials; preferred for AWS services, cross-account access, and federated
-  users.
-- **Policy**: JSON document defining allowed or denied actions on resources.
-- **Least privilege**: grant only the permissions required.
-- **STS**: issues temporary credentials.
-- **IAM Identity Center**: single sign-on and workforce access across AWS accounts and applications.
-- **Cognito**: authentication and identity management for application users.
-
-Example identity-based policy:
+- **Root user**：全部權限；啟用 MFA，只在必要時用。
+- **IAM user**：長期身分，可設主控台密碼或 access key。
+- **IAM group**：使用者集合，不可包含 group。
+- **IAM role**：臨時憑證身分；AWS 服務、跨帳戶、聯邦使用者首選。
+- **Policy**：定義資源允許／拒絕動作的 JSON；**Least privilege**：只授予必要權限。
+- **STS** 簽發臨時憑證；**IAM Identity Center** 提供跨帳戶與應用程式的 SSO；**Cognito** 管理應用使用者身分。
 
 ```json
 {
@@ -87,234 +63,126 @@ Example identity-based policy:
 }
 ```
 
-Notes:
+要點：policy 語言版本 `2012-10-17`；身分型 policy 通常省略 `Principal`，資源型 policy 才有 `Principal`；JSON 不支援
+註解；明示 `Deny` 覆寫 `Allow`。
 
-- The policy language version is `2012-10-17`.
-- Identity-based policies usually omit `Principal`; resource-based policies use `Principal`.
-- JSON does not allow comments, so do not put `//` comments in a real policy.
-- Explicit `Deny` overrides `Allow`.
+存取：Management Console、AWS CLI、AWS SDK、CloudShell。CLI/SDK 用 access key 或臨時憑證，優先 role 而非長期 key。
 
-Access methods: Management Console, AWS CLI, AWS SDKs, and CloudShell. CLI and SDK requests use access keys or
-temporary credentials; prefer roles over long-lived keys.
-
-## Compute
+## 運算
 
 ### EC2
 
-- Virtual servers with configurable CPU, memory, storage, networking, and security groups.
-- Instance types are grouped by use case: general purpose, compute optimized, memory optimized, storage optimized,
-  accelerated computing.
-- Bootstrapping can be done with user data.
-- **Security group**: instance-level virtual firewall; stateful; allows only specified inbound traffic by default and
-  allows all outbound traffic by default.
-- SSH access from macOS/Linux/Windows 10+ or EC2 Instance Connect; Session Manager provides browser/CLI access without
-  opening SSH ports.
+- 可設定 CPU、記憶體、儲存、網絡與 security group 的虛擬伺服器。
+- 機型：general purpose、compute optimized、memory optimized、storage optimized、accelerated computing。
+- 可用 user data 啟動時 bootstrap。
+- **Security group**：實例層虛擬防火牆；stateful；預設只允許指定入站，允許全部出站。
+- 連線：SSH（macOS/Linux/Windows 10+）、EC2 Instance Connect、Session Manager（可不開 SSH port）。
 
-### EC2 pricing
+| 定價選項                               | 重點                   |
+| -------------------------------------- | ---------------------- |
+| **On-Demand**                          | 按時／秒付費，無承諾   |
+| **Reserved Instances / Savings Plans** | 承諾 1 或 3 年，較便宜 |
+| **Spot Instances**                     | 閒置容量折扣，可被中斷 |
+| **Dedicated Hosts / Instances**        | 實體隔離               |
+| **Capacity Reservations**              | 在指定 AZ 預留容量     |
 
-- **On-Demand**: pay by the hour/second with no long-term commitment.
-- **Reserved Instances / Savings Plans**: commit for 1 or 3 years for lower cost.
-- **Spot Instances**: spare capacity at a discount; can be interrupted.
-- **Dedicated Hosts / Dedicated Instances**: physical isolation.
-- **Capacity Reservations**: reserve capacity in a specific AZ.
+容器與無伺服器：**ECS** 執行容器（可用 EC2）；**Fargate** 無伺服器容器，免管 EC2；**ECR** 容器映像 registry；
+**EKS** 受管 Kubernetes；**Lambda** 事件觸發的無伺服器函式；**Batch** 受管批次；**Lightsail** 簡化運算；
+**Elastic Beanstalk** PaaS 部署；**Auto Scaling + ELB** 擴縮與分流（ALB 為 Layer 7，NLB 為 Layer 4）。
 
-### Containers and serverless compute
+## 儲存
 
-- **ECS**: run containers; can use EC2 capacity.
-- **Fargate**: serverless container compute; no EC2 instances to manage.
-- **ECR**: managed container image registry.
-- **EKS**: managed Kubernetes.
-- **Lambda**: serverless functions triggered by events; no servers to manage.
-- **Batch**: managed batch processing for jobs.
-- **Lightsail**: simplified compute for smaller workloads.
-- **Elastic Beanstalk**: PaaS for deploying applications without managing infrastructure.
-- **Auto Scaling + ELB**: scale instances and distribute traffic. ALB is Layer 7; NLB is Layer 4.
+EBS：區塊儲存卷，掛載至同一 AZ 的 EC2；可建 snapshot 備份並跨 Region 複製。**EC2 Instance Store**：暫存、實體掛載
+，實例停止或主機故障即遺失資料。
 
-## Storage
+S3：物件儲存，bucket 名稱全球唯一，物件以 key 儲存；單一物件上限 5 TB，大於 5 GB 必須 multipart upload。存取控制：
+Block Public Access、bucket policy、IAM policy、舊 ACL。Versioning 防誤刪與回滾；複寫分 CRR 與 SRR；提供伺服器端
+與用戶端加密；Transfer Acceleration 經 edge location 加速上載。類別：S3 Standard、Standard-IA、One Zone-IA、
+Intelligent-Tiering、Glacier 系列、Express One Zone。
 
-### EBS
+檔案與混合：**EFS** Linux 受管共享檔案儲存，跨 EC2 與 AZ 掛載；**FSx** 受管檔案系統（Windows File Server、Lustre
+、NetApp、OpenZFS）；**Storage Gateway** 提供 file／volume／tape gateway；**Snow family** 離線遷移與邊緣運算裝置。
 
-- Block storage volumes attached to EC2 in the same Availability Zone.
-- Volumes can be snapshotted for backup and copied across Regions.
-- **EC2 Instance Store**: temporary, physically attached storage; data is lost if the instance stops or host fails.
+## 資料庫
 
-### S3
+- **RDS**：受管關聯式資料庫，自動修補、備份、failover；Multi-AZ 為高可用，read replica 為讀取擴展。
+- **Aurora** 兼容 MySQL/PostgreSQL，有 serverless；**DynamoDB** 無伺服器 NoSQL，DAX 快取，Global Tables 跨 Region。
+- **Redshift** 欄式資料倉儲（OLAP）；**ElastiCache** 受管 Redis/Memcached；**DocumentDB** 兼容 MongoDB。
+- **Neptune** 圖形；**Timestream** 時序；**Athena** 以 SQL 查 S3；**Glue** 無伺服器 ETL 與資料目錄。
+- **EMR** 受管 Hadoop/Spark；**DMS** 資料庫遷移（同質／異質）；**QuickSight** 商業智能儀表板。
 
-- Object storage with a globally unique bucket name and objects stored by key.
-- Single-object limit is 5 TB; objects larger than 5 GB require multipart upload.
-- Access control: block public access, bucket policies, IAM policies, and (legacy) ACLs.
-- Versioning protects against accidental deletion and supports rollback.
-- Replication: Cross-Region Replication (CRR) and Same-Region Replication (SRR).
-- Encryption: server-side and client-side encryption options.
-- Transfer acceleration uses edge locations for faster uploads.
-- Storage classes include S3 Standard, Standard-IA, One Zone-IA, Intelligent-Tiering, Glacier options, and Express One
-  Zone.
-
-### File and hybrid storage
-
-- **EFS**: managed shared file storage for Linux; mounts across EC2 instances and AZs.
-- **FSx**: managed file systems for Windows (FSx for Windows File Server), Lustre, NetApp, and OpenZFS.
-- **Storage Gateway**: hybrid integration for file, volume, and tape gateways.
-- **Snow family**: physical devices for offline data migration and edge computing.
-
-## Databases
-
-- **RDS**: managed relational databases; handles patching, backups, and failover. Multi-AZ is for high availability;
-  read replicas are for read scaling.
-- **Aurora**: AWS-built, MySQL/PostgreSQL-compatible; serverless option available.
-- **DynamoDB**: serverless NoSQL key-value/document database; DAX for caching; Global Tables for multi-Region.
-- **Redshift**: managed columnar data warehouse for analytics (OLAP).
-- **ElastiCache**: managed Redis/Memcached caching.
-- **DocumentDB**: MongoDB-compatible document database.
-- **Neptune**: graph database.
-- **Timestream**: time-series database.
-- **Athena**: query data in S3 with SQL.
-- **Glue**: serverless ETL and data catalog.
-- **EMR**: managed Hadoop/Spark big-data processing.
-- **DMS**: database migration; supports homogeneous and heterogeneous migrations.
-- **QuickSight**: business intelligence dashboards.
-
-## Networking
+## 網絡
 
 ### VPC
 
-- A logically isolated network within a Region, divided into subnets across Availability Zones.
-- Public subnets route to an Internet Gateway; private subnets use a NAT Gateway or NAT instance for outbound internet
-  access.
-- **Security group**: stateful, instance-level firewall.
-- **Network ACL (NACL)**: stateless, subnet-level firewall with allow and deny rules.
-- **VPC Flow Logs**: capture IP traffic information for VPCs, subnets, or network interfaces.
-- **VPC peering**: connect two VPCs; not transitive.
-- **VPC endpoint**: private access to supported AWS services. Gateway endpoints support S3 and DynamoDB; interface
-  endpoints support most other services.
-- **AWS PrivateLink**: private connectivity to services across VPCs/accounts.
-- **Site-to-Site VPN**: encrypted connection over the public internet.
-- **Direct Connect**: dedicated private physical connection.
-- **Transit Gateway**: hub connecting many VPCs and on-premises networks.
+- Region 內邏輯隔離網絡，子網分佈各 AZ；公有子網通往 Internet Gateway，私有子網經 NAT Gateway／NAT instance 出外網。
+- **Security group** stateful、實例層；**NACL** stateless、子網層，支援 allow 與 deny。
+- **VPC Flow Logs** 擷取 IP 流量資訊；**VPC peering** 連接兩個 VPC，不具傳遞性。
+- **VPC endpoint** 私有存取 AWS 服務：gateway endpoint 支援 S3、DynamoDB，interface endpoint 支援其餘多數服務。
+- **AWS PrivateLink** 跨 VPC／帳戶私有連線；**Site-to-Site VPN** 公網加密連線；**Direct Connect** 專用私有實體連線；
+  **Transit Gateway** 連接多個 VPC 與在地網絡。
 
-### Edge and DNS
+### 邊緣與 DNS
 
-- **Route 53**: managed DNS; routing policies include simple, weighted, latency, failover, geolocation, and multivalue.
-- **CloudFront**: content delivery network (CDN); caches content at edge locations; use Origin Access Control for S3
-  origins.
-- **Global Accelerator**: routes TCP/UDP traffic through AWS edge locations without caching.
-- **S3 Transfer Acceleration**: faster S3 uploads/downloads through edge locations.
-- **WAF**: Layer 7 firewall for CloudFront, ALB, API Gateway, and AppSync.
-- **Shield**: DDoS protection; Shield Standard is included, Shield Advanced adds enhanced protections and support.
+- **Route 53** 受管 DNS；路由政策：simple、weighted、latency、failover、geolocation、multivalue。
+- **CloudFront** CDN，在 edge location 快取，S3 origin 用 Origin Access Control；**Global Accelerator** 經 edge
+  location 路由 TCP/UDP，不快取；**S3 Transfer Acceleration** 加速 S3 上／下載。
+- **WAF** Layer 7 防火牆，保護 CloudFront、ALB、API Gateway、AppSync；**Shield** DDoS 防護，Standard 內置，
+  Advanced 加强防護與支援。
 
-## Integration and Management
+## 整合與管理
 
-- **SQS**: managed message queues; decouples producers and consumers.
-- **SNS**: publish/subscribe notifications.
-- **EventBridge**: event bus and event-driven automation.
-- **Kinesis**: real-time data streaming.
-- **Amazon MQ**: managed message broker for existing protocols such as AMQP and MQTT.
-- **Step Functions**: serverless workflow orchestration.
-- **CloudFormation**: infrastructure as code using templates.
-- **CDK**: define infrastructure in programming languages and synthesize CloudFormation.
-- **Systems Manager**: manage EC2 and on-premises systems; includes Session Manager and Parameter Store.
-- **CloudWatch**: metrics, logs, alarms, and dashboards.
-- **CloudTrail**: audit logs of AWS API activity.
-- **AWS Config**: track resource configuration changes and compliance.
-- **Trusted Advisor**: recommendations for cost, security, performance, and limits.
-- **AWS Health Dashboard**: service health and account-specific events.
-- **AWS Organizations**: centralized account management, consolidated billing, and service control policies (SCPs).
-- **Control Tower**: set up and govern multi-account environments.
-- **RAM**: share resources across accounts.
+- **SQS** 訊息佇列解耦；**SNS** 發布／訂閱；**EventBridge** 事件匯流排；**Kinesis** 即時串流；**Amazon MQ** 支援
+  AMQP、MQTT 等協定的受管 broker；**Step Functions** 無伺服器工作流程編排。
+- **CloudFormation** 範本化 IaC；**CDK** 以程式語言定義並產生 CloudFormation；**Systems Manager** 管理 EC2 與在地系統
+  （含 Session Manager、Parameter Store）。
+- **CloudWatch** 指標、日誌、警報、儀表板；**CloudTrail** API 活動稽核日誌；**AWS Config** 追蹤資源設定與合規；
+  **Trusted Advisor** 成本、安全、效能、限額建議；**AWS Health Dashboard** 服務健康與帳戶事件。
+- **AWS Organizations** 集中帳戶、合併帳單、SCP；**Control Tower** 建立與治理多帳戶環境；**RAM** 跨帳戶共享資源。
 
-## Security and Compliance
+## 安全與合規
 
-- **GuardDuty**: threat detection using AWS logs and machine learning.
-- **Inspector**: vulnerability assessment for workloads and container images.
-- **Macie**: discover and classify sensitive data such as PII in S3.
-- **Security Hub**: central security findings and posture view across accounts.
-- **Detective**: investigate security findings and activity.
-- **KMS**: managed encryption keys; supports customer-managed and AWS-managed keys.
-- **CloudHSM**: dedicated hardware security modules for key management.
-- **ACM**: provision and manage SSL/TLS certificates.
-- **Secrets Manager**: store and rotate secrets such as database credentials.
-- **Artifact**: access AWS compliance reports and agreements.
-- **Network Firewall**: managed network firewall for VPC traffic.
-- **Firewall Manager**: centrally manage firewall rules across accounts.
+- **GuardDuty** 以日誌與 ML 偵測威脅；**Inspector** 工作負載與容器映像漏洞評估；**Macie** 發現分類 S3 敏感資料（PII）。
+- **Security Hub** 跨帳戶集中安全發現；**Detective** 調查安全發現與活動；**Network Firewall** 保護 VPC 流量的防火牆；
+  **Firewall Manager** 跨帳戶集中管理防火牆規則。
+- **KMS** 受管加密金鑰（客戶管理／AWS 管理金鑰）；**CloudHSM** 專用硬件安全模組；**ACM** 申請管理 SSL/TLS 憑證；
+  **Secrets Manager** 儲存與輪替密鑰；**Artifact** 取得合規報告與協議。
 
-AWS publishes a penetration testing policy; check the current policy before testing. Unauthorized testing is not
-allowed.
+測試前查最新 AWS 滲透測試政策；未授權測試不允許。
 
-## AI and Application Services
+## AI 與應用服務
 
-- **Rekognition**: image and video analysis.
-- **Transcribe**: speech-to-text.
-- **Polly**: text-to-speech.
-- **Translate**: language translation.
-- **Comprehend**: natural-language processing.
-- **Lex**: conversational interfaces/chatbots.
-- **Textract**: document text and data extraction.
-- **Kendra**: intelligent enterprise search.
-- **Personalize**: real-time recommendations.
-- **SageMaker**: build, train, and deploy machine-learning models.
-- **Bedrock**: managed foundation-model access.
-- **AppSync**: managed GraphQL APIs with real-time data sync.
-- **Amplify**: application development platform.
-- **IoT Core**: connect IoT devices to AWS.
-- **WorkSpaces / AppStream 2.0**: virtual desktops and streaming applications.
+- **Rekognition** 影像／影片分析；**Transcribe** 語音轉文字；**Polly** 文字轉語音；**Translate** 翻譯；**Comprehend**
+  自然語言處理；**Lex** 對話介面／聊天機械人；**Textract** 文件文字與資料抽取。
+- **Kendra** 企業智能搜尋；**Personalize** 即時推薦；**SageMaker** 建立、訓練、部署 ML 模型；**Bedrock** 受管基礎模型。
+- **AppSync** 受管 GraphQL 與即時同步；**Amplify** 應用開發平台；**IoT Core** 連接 IoT 裝置；
+  **WorkSpaces / AppStream 2.0** 虛擬桌面與應用串流。
 
-## Pricing, Billing, and Support
+## 定價、帳單與支援
 
-### Pricing fundamentals
+原則：按用量付費；預留容量或承諾用量減價；用量越大越平（規模經濟）。成本驅動：運算時間、儲存量、出站資料傳輸。
+AWS Pricing Calculator 在部署前估算。
 
-- Pay for what you use.
-- Pay less when you reserve capacity or commit to usage.
-- Pay less as usage grows due to economies of scale.
-- Common cost drivers: compute time, storage amount, and outbound data transfer.
-- The AWS Pricing Calculator estimates costs before deployment.
+- **Billing dashboard** 帳戶成本摘要；**Cost Explorer** 分析與視覺化支出；**AWS Budgets** 門檻警示與動作。
+- **Cost and Usage Reports** 詳細帳單；**Cost Allocation Tags**：`aws:` 為 AWS 產生，`user:` 為使用者自訂。
+- **Savings Plans** 靈活承諾，選前與 Reserved Instances 比較；**Consolidated Billing** 合併帳戶帳單與用量折扣。
 
-### Cost management tools
+免費層與 credit 有期限且會變，以 AWS 最新條款為準。支援計劃回應時間與功能各異，查現行文件；Trusted Advisor 與
+Support Center 為常見考點。
 
-- **Billing dashboard**: account-level cost summary.
-- **Cost Explorer**: analyze and visualize spending.
-- **AWS Budgets**: alerts and actions when spending or usage crosses thresholds.
-- **Cost and Usage Reports**: detailed billing reports.
-- **Cost Allocation Tags**: AWS-generated tags (prefix `aws:`) and user-defined tags (prefix `user:`).
-- **Savings Plans**: flexible pricing commitments; compare with Reserved Instances before choosing.
-- **Consolidated Billing**: combine accounts in AWS Organizations for aggregated billing and volume discounts.
+## Well-Architected 與雲端採用
 
-Free-tier offers and credits are time-limited and change over time; verify current terms on AWS.
+- **六大支柱**：Operational Excellence、Security、Reliability、Performance Efficiency、Cost Optimization、Sustainability。
+- **CAF 六觀點**：Business、People、Governance、Platform、Security、Operations。
+- **CAF 四範疇**：Technology、Process、Organization、Product。
 
-Support plans vary in response times and features; check the current AWS Support plan documentation. AWS Trusted
-Advisor and Support Center are common exam topics.
+## 快速比較
 
-## Well-Architected Framework and Cloud Adoption
-
-### Well-Architected pillars
-
-1. Operational Excellence
-2. Security
-3. Reliability
-4. Performance Efficiency
-5. Cost Optimization
-6. Sustainability
-
-### Cloud Adoption Framework (CAF) perspectives
-
-1. Business
-2. People
-3. Governance
-4. Platform
-5. Security
-6. Operations
-
-### CAF domains
-
-- Technology
-- Process
-- Organization
-- Product
-
-## Quick Comparisons
-
-- **Security group vs NACL**: stateful vs stateless; instance vs subnet; allow-only vs allow/deny.
-- **RDS Multi-AZ vs read replica**: failover/availability vs read scaling.
-- **CloudFront vs Global Accelerator**: caching/CDN vs TCP/UDP acceleration without caching.
-- **S3 vs EBS vs EFS**: object storage vs block storage vs shared file storage.
-- **IAM user vs role**: long-term identity vs temporary credentials.
-- **SQS vs SNS vs EventBridge**: queue vs pub/sub vs event bus.
+| 對比                                 | 關鍵差異                                                    |
+| ------------------------------------ | ----------------------------------------------------------- |
+| **Security group vs NACL**           | stateful vs stateless；實例 vs 子網；只 allow vs allow/deny |
+| **RDS Multi-AZ vs read replica**     | failover／高可用 vs 讀取擴展                                |
+| **CloudFront vs Global Accelerator** | 快取／CDN vs TCP/UDP 加速（不快取）                         |
+| **S3 vs EBS vs EFS**                 | 物件 vs 區塊 vs 共享檔案儲存                                |
+| **IAM user vs role**                 | 長期身分 vs 臨時憑證                                        |
+| **SQS vs SNS vs EventBridge**        | 佇列 vs 發布訂閱 vs 事件匯流排                              |

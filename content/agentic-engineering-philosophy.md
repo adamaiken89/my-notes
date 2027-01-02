@@ -1,314 +1,222 @@
-# Agentic Engineering Philosophy
+# Agentic 工程哲學
 
-Related: [AI 代理軟件工程 — 筆記](./agentic-software-engineering-lifecycle.md)
+相關：[AI 代理軟件工程 — 筆記](./agentic-software-engineering-lifecycle.md)
 
-When coding agents can produce and change large amounts of code quickly, the
-bottleneck moves from typing code to deciding **what to build, what constraints
-to enforce, and how to judge the result**.
+代理能快速產出與改動大量代碼後，瓶頸由「打代碼」轉為決定**建什麼、施加什麼約束、如何判斷結果**。兩種主流
+哲學：
 
-Two mainstream philosophies answer that question differently:
+1. **原型優先，持續迭代** — 快速做出東西，從實際運行與回饋學習，再修正。
+2. **先精煉規格** — 先明確意圖，讓人與代理共享可檢查的真實來源。
 
-1. **Prototype-first, iterate continuously** — build something quickly, learn
-   from running code and feedback, then refine.
-2. **Refine the spec first** — make intent explicit before implementation so
-   agents and humans work from a shared, checkable source of truth.
+兩者是傾向而非教派，多數資深團隊混用。有用問題不是「哪派對」，而是「這次改動需要多少前期意圖，什麼令結果
+保持誠實？」。
 
-These are tendencies, not cults. Most experienced teams mix them. The useful
-question is not "which camp is right?" but "how much upfront intent does this
-change need, and what keeps the result honest?"
+## 路線 A：原型優先，持續迭代
 
-## Approach A: Prototype-first, iterate continuously
+### 核心信念
 
-### Core belief
+需求不確定。發現正確設計最快的方法，是把可運作產物放到使用者或工程師面前，讓真實回饋重塑它。代理令代碼成本
+低到可當思考媒介，而非珍貴產物。
 
-Requirements are uncertain. The fastest way to discover the right design is to
-put a working artifact in front of users or engineers and let real feedback
-reshape it. With agents, code becomes cheap enough to treat as a thinking
-medium rather than a precious artifact.
+極端形式是 **vibe coding**：提示代理、接受看似能跑的代碼，憑觀察行為迭代而不細讀代碼。廣義版本包括有紀律的
+工程師：用代理快速迭代，但仍審查、測試、維護結果。
 
-The extreme version is **vibe coding**: prompt an agent, accept code that seems
-to work, and iterate from observed behavior rather than reading the code
-closely. The broader version includes disciplined engineers who use agents for
-fast loops while still reviewing, testing, and maintaining the result.
+### 做法
 
-### Practices
+- 以簡短 prompt 或草圖開始，生成端到端切片並運行。
+- 短循環：改動 → 運行 → 觀察 → 修正。
+- 偏好可運作軟件與使用者回饋，而非長篇文件。
+- 代碼庫允許時，讓代理並行處理多個小型獨立任務。
+- 設計穩定前延後文件。
 
-- Start with a thin prompt or sketch, generate an end-to-end slice, run it.
-- Use short loops: change → run → observe → correct.
-- Prefer working software and user feedback over long documents.
-- Run agents in parallel on separate small tasks when the codebase allows it.
-- Defer documentation until the design has stabilized.
+### 代表觀點
 
-### Supporters
+- **Andrej Karpathy** 於 2025 年 2 月提出 _vibe coding_：「完全投入氛圍，擁抱指數成長，忘記代碼存在」。
+  重點是探索速度，不是主張所有生產系統都應這樣維護。
+- **Addy Osmani** 等人在 Google _The New SDLC With Vibe Coding_ 主張生命週期由寫代碼轉為判斷代碼：代理在
+  約束、工具與品質閘門的 harness 中快速實作。這是迭代優先但具工程護欄，較接近中間路線。
+- **Kent Beck** 的 _augmented coding_ 實驗強調快速回饋、小步與測試作為 AI 輔助開發的安全網。他質疑大型前期
+  設計，偏好可執行檢查與短循環。
 
-- **Andrej Karpathy** coined *vibe coding* in February 2025, describing a style
-  where you "fully give in to the vibes, embrace exponentials, and forget that
-  the code even exists." The point was speed of exploration, not a claim that
-  every production system should be maintained that way.
-- **Addy Osmani** and co-authors of Google's *The New SDLC With Vibe Coding*
-  argue that the lifecycle shifts from writing code to judging it, with agents
-  driving fast implementation loops inside a harness of constraints, tools, and
-  quality gates. This is an iteration-first view with engineering guardrails,
-  closer to the middle ground than to careless prompting.
-- **Kent Beck**'s *augmented coding* experiments emphasize rapid feedback,
-  small steps, and tests as the safety net for AI-assisted development. Beck is
-  not anti-specification; he is skeptical of big design up front and prefers
-  executable checks and short cycles.
+### 批評
 
-### Critics
+- **Simon Willison** 稱不受控 vibe coding 為「快速、寬鬆且不負責任的 AI 軟件開發方式 — 完全 prompt 驅動，
+  毫不關注代碼實際如何運作」。但他也指出代理編碼受益於測試、預先規劃、文件、良好版本控制與代碼審查；他反對的
+  是放棄問責，不是快速迭代。
+- **Birgitta Böckeler** (Thoughtworks) 將 AI 輔助編碼視為連串風險評估：模型錯的概率、影響、我能否察覺？
+  她選擇性使用快速 AI 編碼，偏好小迭代，但不以速度取代驗證。
+- **生產與可維護性**：審查者無法安全批准不理解的大型生成 diff；隱藏假設、安全漏洞、意外複雜度累積得比測試
+  更快。
 
-- **Simon Willison** calls unchecked vibe coding the "fast, loose and
-  irresponsible way of building software with AI—entirely prompt-driven, and
-  with no attention paid to how the code actually works." Yet he also reports
-  that agentic coding rewards tests, planning in advance, documentation, good
-  version control, and code review. His objection is to abandoning
-  accountability, not to fast iteration itself.
-- **Birgitta Böckeler** (Thoughtworks) describes AI-assisted coding as a series
-  of risk assessments: what is the probability the model is wrong, what is the
-  impact, and would I detect it? She uses fast AI-assisted coding selectively
-  and prefers small iterative steps, but does not treat speed as a substitute
-  for verification.
-- **Production and maintainability concerns**: reviewers cannot safely approve
-  large generated diffs they do not understand; hidden assumptions, security
-  holes, and accidental complexity accumulate faster than tests catch them.
+### 優劣
 
-### Pros
+- **優**：最快探索未知需求與驗證可行性；真實行為的早期回饋勝於推測；前期成本低、易棄掉錯誤方向；代理擅長
+  搭建骨架、試 API、探索設計空間。
+- **劣**：易把「能跑」誤當「正確」；大型 diff 隱藏設計錯誤、令審查流於表面；原型悄悄變生產時帶來重工與架構
+  漂移；決策原因淹沒在聊天記錄中，審計軌跡弱；安全、數據處理、效能可能到後期才被考慮。
 
-- Fastest way to discover unknown requirements and validate feasibility.
-- Early feedback from real behavior beats speculative discussion.
-- Low upfront cost; easy to throw away a bad direction.
-- Agents are effective at scaffolding, probing APIs, and exploring design space.
+### 何時失效
 
-### Cons
+- 改動難以逆轉、受監管、安全敏感，或牽涉多團隊與契約。
+- 沒有可執行回饋（測試、型別、benchmark），無法分辨進步與看似合理的退化。
 
-- Easy to mistake "it runs" for "it is correct".
-- Large generated diffs hide design mistakes and make review superficial.
-- Rework and architectural drift when the prototype quietly becomes production.
-- Weak audit trail: why a decision was made disappears into chat history.
-- Security, data handling, and performance may be ignored until late.
+## 路線 B：先精煉規格
 
-### Fails when
+### 核心信念
 
-- The change is hard to reverse, regulated, security-sensitive, or touches many
-  teams and contracts.
-- There is no executable feedback (tests, types, benchmarks), so iteration
-  cannot distinguish progress from plausible-looking regressions.
+稀缺產物不是代碼，而是**意圖**。代理會以看似合理的假設填補空白，因此先明確需求、設計約束與驗收標準，可減少
+歧義，並讓人和代理都有可檢查的依據。
 
-## Approach B: Refine the spec first
+最強形式中規格成為主要產物：代碼由規格生成，人維護規格而非代碼。
 
-### Core belief
+### 做法
 
-The scarce artifact is not code but **intent**. Agents fill gaps with plausible
-assumptions, so making requirements, design constraints, and acceptance
-criteria explicit before coding reduces ambiguity and gives both humans and
-agents something to check against.
+- 實作前先寫需求、設計與任務拆解。
+- 使用結構化流程，如 需求 → 設計 → 任務。
+- 以專案「憲法」或指導文件保存長期原則。
+- 視規格為真實來源，並對照驗證產出。
+- 最強形式：由規格生成代碼，生成檔標記為不可手改。
 
-In its strongest form, the spec becomes the primary artifact: code is generated
-from it and the human maintains the spec rather than the code.
+### 代表觀點
 
-### Practices
+- **Sean Grove** (OpenAI) 在 _The New Code_ 主張規格與清晰溝通正成為核心工程產物（「新代碼」）；代碼是
+  意圖的有損投影，應與良好規格保持一致。工程師該仔細撰寫與審查的是規格，勝於代碼。
+- **GitHub Spec Kit** (Den Delimarsky 與團隊) 提供 specify → plan → tasks → implement 的規格驅動流程，
+  附專案憲法與檢查清單；並非「寫一次就忘」，要求每階段驗證、反思、精煉，目標是活的共享規格。
+- **AWS Kiro** (Nikhil Swaminathan、Deepak Singh) 將規格定位為原型到生產的橋樑：只靠 prompt 得到 demo，
+  生產需要記錄的假設、需求、設計與可追溯性。Kiro 在實作前生成需求、設計與任務產物。
+- **Tessl** 追求 spec-as-source：規格為主要產物，代碼生成以匹配規格，並標記為由規格衍生而非手改。
 
-- Write requirements, design, and task breakdown before implementation.
-- Use structured workflows such as requirements → design → tasks.
-- Keep a project "constitution" or steering document for durable principles.
-- Treat the spec as the source of truth; verify output against it.
-- For the strongest form, generate code from specs and mark generated files as
-  non-editable by hand.
+### 批評
 
-### Supporters
+- **Birgitta Böckeler** 認同 spec-first 的大方向，但質疑重型實作。評估 Kiro、Spec Kit、Tessl 後，她認為
+  對小改動而言流程過重，產生大量重複 Markdown 要審查，且代理忽略部分規格時予人虛假控制感。她寫道：「我非常
+  懷疑大量前期規格設計是好主意，尤其當它過於冗長。」
+- **Spec-as-source 類似模型驅動開發 (MDD)**：MDD 在商業應用因抽象層次尷尬與額外開銷而難普及。LLM 減輕生成器
+  負擔，卻引入非確定性；spec-as-source 可能同時繼承僵化與非確定性。
+- **Agile / XP 脈絡**：Kent Beck、Martin Fowler 等 Agile Manifesto 簽署者重視「可運作軟件勝於詳盡文件」、
+  小迭代與可執行規格（如測試）。此傳統反對大型前期規格，不反對所有書面意圖；它早於 LLM，代理只是令取捨更
+  尖銳，而非本質改變。
+- **規格會腐化**：寫在代碼前的文件可能首次真實回饋後即過時；維護規格與代碼兩個真實來源增加成本，也可能爭論
+  誰才算權威。
 
-- **Sean Grove** (OpenAI), in *The New Code*, argues that specs and clear
-  communication are becoming the central engineering artifact—the "new code"—
-  and that code is a lossy projection of intent that should be kept aligned
-  with a well-written spec. The talk includes the argument that specs should
-  beat code as the thing engineers carefully author and review.
-- **GitHub Spec Kit** (introduced by Den Delimarsky and team) packages a
-  spec-driven workflow around specify → plan → tasks → implement, with a
-  project constitution and checklists. GitHub's framing is not "write once and
-  forget": it asks developers to verify, reflect, and refine at each phase.
-  Its aspiration is living specifications as a shared source of truth.
-- **AWS Kiro** (Nikhil Swaminathan and Deepak Singh) explicitly positions
-  specs as the bridge from prototype to production: prompt-only building gets
-  a demo, but production requires documented assumptions, requirements, design,
-  and traceability. Kiro generates requirements, design, and task artifacts for
-  a feature before implementation.
-- **Tessl** pursues the strongest version—spec-as-source—where specs are the
-  primary artifact and code is generated to match them. Its framework marks
-  generated code as derived from a spec rather than hand-edited.
+### 優劣
 
-### Critics
+- **優**：實作前共享意圖、減少隱性假設；更好的代理上下文與連貫的多檔輸出；需求到實作與測試的可追溯性；適合
+  複雜介面、跨團隊契約、合規與高爆炸半徑架構；審查意圖可能比審查巨大 diff 便宜。
+- **劣**：回饋較慢，需求往往靠建構發現；冗長規格造成審查過載與維護負擔；虛假信心：代理可能守字面而失本意，
+  或忽略部分規格；重型前期流程排擠小迭代，而小迭代是已知最佳控場方式；spec-as-source 增加工具與抽象風險，
+  尤其棕地代碼庫。
 
-- **Birgitta Böckeler** finds the general principle of spec-first valuable, but
-  is skeptical of heavy implementations. In her evaluation of Kiro, Spec Kit,
-  and Tessl, she reports that the workflows felt like overkill for small changes,
-  produced piles of repetitive Markdown to review, and gave a false sense of
-  control when agents ignored parts of the spec. She writes: "I'm very skeptical
-  that lots of up-front spec design is a good idea, especially when it's overly
-  verbose."
-- **Spec-as-source resembles model-driven development (MDD)**: Böckeler notes
-  that MDD struggled to take off for business applications because of awkward
-  abstraction levels and overhead. LLMs remove some of the generator burden but
-  introduce non-determinism; spec-as-source risks inheriting both inflexibility
-  and non-determinism.
-- **Agile and XP lineage**: Kent Beck, Martin Fowler, and other Agile Manifesto
-  signatories famously value "working software over comprehensive
-  documentation", small iterative steps, and executable specifications such as
-  tests. This tradition opposes big upfront specs, not all written intent. It
-  also predates LLMs; agents make the trade-off sharper, not different in kind.
-- **Specs rot**: a document written before the code can become stale after the
-  first real feedback. Maintaining two sources of truth (spec and code) adds
-  cost and can create disagreement about which one is authoritative.
+### 何時失效
 
-### Pros
+- 問題新穎或理解不足，規格只是把猜測寫下來。
+- 流程一律套用到微小修 bug 與大型功能。
+- 團隊把寫完規格當終點，而非驗證運行中的系統。
 
-- Shared intent before implementation; fewer silent assumptions.
-- Better agent context and more coherent multi-file output.
-- Traceability from requirement to implementation and test.
-- Strong fit for complex interfaces, cross-team contracts, compliance, and
-  architecture with high blast radius.
-- Reviewing intent can be cheaper than reviewing a huge generated diff.
+## 比較
 
-### Cons
+| 面向     | 原型優先，持續迭代       | 先精煉規格                 |
+| -------- | ------------------------ | -------------------------- |
+| 主要產物 | 可運作代碼與觀察到的行為 | 書面意圖：需求、設計、驗收 |
+| 學習方式 | 透過建構發現             | 先思考收窄，再建構         |
+| 回饋速度 | 快                       | 初期慢                     |
+| 最適合   | 不確定需求、探索         | 高風險、複雜、多團隊、合規 |
+| 主要風險 | 複雜度失控、審查薄弱     | 規格過時冗長、虛假信心     |
+| 控制機制 | 測試、回饋、可逆性       | 規格審查、可追溯性、驗證   |
+| 代理角色 | 緊密循環中的生成器       | 明確契約的實作者           |
 
-- Slower feedback; requirements are often discovered by building.
-- Verbose specs create review overload and become another maintenance burden.
-- False confidence: an agent may follow the letter of a spec while missing the
-  point, or ignore parts of it.
-- Heavy upfront process can crowd out small iterative steps, which are the
-  best-known way to stay in control.
-- Spec-as-source adds tooling and abstraction risk, especially for brownfield
-  codebases.
+## 中間路線
 
-### Fails when
+辯論常是虛假精確：真正選擇是**行動前外化多少、哪種意圖**。
 
-- The problem is novel or poorly understood, so the spec encodes guesses.
-- The workflow is applied uniformly to tiny bug fixes and large features alike.
-- The team treats writing the spec as the finish line instead of verifying the
-  running system.
+### 1. 規格錨定，而非規格即源碼
 
-## Comparison
+Böckeler 的區分最清晰：
 
-| Dimension             | Prototype-first, iterate                 | Refine spec first                                |
-| --------------------- | ---------------------------------------- | ------------------------------------------------ |
-| Primary artifact      | Working code and observed behavior       | Written intent: requirements, design, acceptance |
-| Learning style        | Build to discover                        | Think to narrow before building                  |
-| Feedback speed        | Fast                                     | Slow initially                                   |
-| Best for              | Uncertain requirements, exploration      | High-risk, complex, multi-team, compliance       |
-| Main risk             | Uncontrolled complexity and weak review  | Stale, verbose specs and false confidence        |
-| Control mechanism     | Tests, feedback, reversibility           | Spec review, traceability, verification          |
-| Agent role            | Generator in a tight loop                | Implementer of an explicit contract              |
+- **Spec-first**：任務前寫規格，之後就放手。
+- **Spec-anchored**：功能演進時保持規格存活，用於維護與未來改動。
+- **Spec-as-source**：只改規格；代碼生成且不手改。
 
-## Middle ground
+中間路徑是**規格錨定但代碼仍可編輯**：寫簡短持久的意圖筆記與驗收標準，放在功能附近，現實教會新事時更新。
+避免每次改動都變成多檔儀式。
 
-The debate is often false precision: the useful choice is **how much and what
-kind of intent to externalize before acting**.
+### 2. 薄規格 + 可執行契約
 
-### 1. Spec-anchored, not spec-as-source
+只寫無法從代碼推斷的意圖：目標、約束、非目標、邊界情況、驗收範例。將驗收標準轉為測試、型別契約、schema 或
+BDD 風格範例。這些檢查成為規格活的、可執行部分，實作漂移時會失敗。
 
-Böckeler's distinction is the clearest map:
+結合 Agile/XP 直覺與規格紀律：散文承載 _why_，可執行檢查承載 _what_。
 
-- **Spec-first**: write a spec before the task, then let it go.
-- **Spec-anchored**: keep the spec alive while the feature evolves, using it
-  for maintenance and future changes.
-- **Spec-as-source**: edit only the spec; code is generated and not hand-edited.
+### 3. 規劃、切片、實作、再規劃
 
-The middle path is **spec-anchored with code still editable**: write a short,
-durable intent note and acceptance criteria, keep it near the feature, and
-update it when reality teaches something. Avoid turning every change into a
-multi-file ceremony.
+編輯前明確規劃，以小垂直切片實作，逐片驗證並修正計劃。代理在此循環中運作良好，因計劃限制範圍、測試提供快速
+回饋。把計劃當工作假設，而非刻在石上的契約。
 
-### 2. Thin spec + executable contract
+### 4. 按爆炸半徑選擇嚴謹度
 
-Write only the intent that cannot be inferred from the code: goal, constraints,
-non-goals, edge cases, and acceptance examples. Turn acceptance criteria into
-tests, type contracts, schemas, or BDD-style examples. Those checks become the
-living, executable part of the spec and fail when implementation drifts.
+| 情境                                     | 預設傾向                     |
+| ---------------------------------------- | ---------------------------- |
+| 丟棄式原型、spike、UI 探索               | 原型優先                     |
+| 測試與 feature flag 保護下的小型可逆改動 | 薄規格 + 迭代                |
+| 多人使用的跨團隊 API、schema 或遷移      | 規格優先                     |
+| 認證、支付、安全、私隱、受監管行為       | 詳細規格 + 獨立驗證          |
+| 產品問題不明確                           | 先原型學習，再規格化穩定核心 |
+| 穩定且理解充分、但出錯代價高的介面       | 規格優先，對照可執行檢查驗證 |
 
-This combines the Agile/XP instinct with specification discipline: prose holds
-the *why*, executable checks hold the *what*.
+### 5. 只保留耐久產物
 
-### 3. Plan, slice, implement, re-plan
+偏好聊天結束後仍有用的產物：
 
-Use an explicit planning step before editing, then implement in small vertical
-slices, verify each slice, and revise the plan. Agents work well inside this
-loop because the plan limits scope and tests provide fast feedback. Treat the
-plan as a working hypothesis, not a contract written in stone.
+- 簡短功能簡報：問題、約束、非目標、成功指標。
+- 驗收測試與範例。
+- 架構決策記錄 (ADR)，用於不可逆或出人意表的選擇。
+- 其他團隊依賴時的 API/schema 契約與遷移計劃。
+- 運維行為改變時更新 README 或 runbook 章節。
 
-### 4. Choose rigor by blast radius
+避免無人重讀的巨大生成設計文件。若文件不能改變決策或驗證結果，刪掉。
 
-| Situation                                                       | Default bias                                         |
-| --------------------------------------------------------------- | ---------------------------------------------------- |
-| Throwaway prototype, spike, UI exploration                      | Prototype-first                                      |
-| Small reversible change behind tests and feature flags          | Thin spec + iterate                                  |
-| Cross-team API, schema or migration with many consumers         | Spec-first                                           |
-| Auth, payments, safety, privacy, regulated behavior             | Detailed spec + independent verification             |
-| Unclear product problem                                         | Prototype to learn, then specify the stabilized core |
-| Stable, well-understood interface with high cost of being wrong | Spec-first, verify against executable checks         |
+### 6. 令驗證獨立於作者
 
-### 5. Keep only durable artifacts
+無論從 prompt 或規格開始，問題不變：什麼證據顯示它正確？有效控制包括獨立於實作撰寫或審查的測試、型別檢查、
+lint、安全掃描、benchmark、分階段滾動、聚焦高風險部分的人工審查。代理能產出看似合理的代碼與規格；看似合理
+不是證據。
 
-Prefer artifacts that remain useful after the chat ends:
+## 實踐立場
 
-- A short feature brief: problem, constraints, non-goals, success measures.
-- Acceptance tests and examples.
-- Architecture decision records (ADRs) for irreversible or surprising choices.
-- API/schema contracts and migration plans when other teams depend on them.
-- Updated README or runbook sections when operational behavior changes.
+對多數 agentic 時代的產品工程，純粹任一極端都不是好預設。穩健預設：
 
-Avoid giant generated design documents nobody rereads. If a document cannot
-change a decision or verify a result, delete it.
+1. **以最小明確意圖開始**，令成功可測試：目標、約束、非目標與幾個驗收範例。
+2. **對不確定部分做原型**，而非詳細規格猜測。
+3. **把穩定決策轉為可執行檢查** — 測試、契約 schema、型別邊界，並保留簡短活筆記記錄 why。
+4. **按爆炸半徑調整嚴謹度**：錯誤代價高或難逆轉處，加強規格、獨立驗證與人工簽核。
+5. **人保持問責**：意圖、取捨與最終結果。
 
-### 6. Make verification independent of the author
+底層哲學：代理加速執行，因此**意圖、約束與回饋循環**的品質更關鍵。Spec-first 與 prototype-first 都是改善
+循環的工具；按風險選對循環，就是工程判斷。
 
-Whether the work started from a prompt or a spec, the same question remains:
-what evidence shows this is correct? Useful controls include tests written or
-reviewed independently of the implementation, type checking, linting, security
-scanning, benchmarks, staged rollout, and focused human review of the riskiest
-parts. Agents can produce plausible code and plausible specs; plausibility is
-not evidence.
-
-## A practical stance
-
-For most product engineering in the agentic era, neither pure camp is a good
-default. A resilient default is:
-
-1. **Start with the smallest explicit intent** that makes success testable:
-   goal, constraints, non-goals, and a few acceptance examples.
-2. **Prototype the uncertain parts** instead of specifying guesses in detail.
-3. **Turn stable decisions into executable checks**—tests, contract schemas,
-   type boundaries—and keep a short living note for the why.
-4. **Scale rigor with blast radius**: more specification, independent
-   verification, and human sign-off where mistakes are costly or hard to
-   reverse.
-5. **Keep the human accountable** for intent, trade-offs, and the final result.
-
-The philosophy underneath: agents accelerate execution, so the quality of
-**intent, constraints, and feedback loops** matters more than ever. Spec-first
-and prototype-first are both tools for improving those loops. Choosing the
-right loop for the risk at hand is the engineering judgment.
-
-## References
+## 參考
 
 - Andrej Karpathy, original "vibe coding" post:
   <https://x.com/karpathy/status/1886192184808149383>
-- Simon Willison, *Vibe engineering* (7 October 2025):
+- Simon Willison, _Vibe engineering_ (7 October 2025):
   <https://simonwillison.net/2025/Oct/7/vibe-engineering/>
-- Birgitta Böckeler, *Understanding Spec-Driven-Development: Kiro, spec-kit, and
-  Tessl* (15 October 2025):
+- Birgitta Böckeler, _Understanding Spec-Driven-Development: Kiro, spec-kit, and
+  Tessl_ (15 October 2025):
   <https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html>
-- Birgitta Böckeler, *To vibe or not to vibe* (23 September 2025):
+- Birgitta Böckeler, _To vibe or not to vibe_ (23 September 2025):
   <https://martinfowler.com/articles/exploring-gen-ai/to-vibe-or-not-vibe.html>
-- Sean Grove, *The New Code* (OpenAI, AI Engineer):
+- Sean Grove, _The New Code_ (OpenAI, AI Engineer):
   <https://www.youtube.com/watch?v=8rABwKRsec4>
-- GitHub Blog, Den Delimarsky, *Spec-driven development with AI*:
+- GitHub Blog, Den Delimarsky, _Spec-driven development with AI_:
   <https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/>
-- AWS Kiro, *Introducing Kiro* (Nikhil Swaminathan, Deepak Singh, July 2025):
+- AWS Kiro, _Introducing Kiro_ (Nikhil Swaminathan, Deepak Singh, July 2025):
   <https://kiro.dev/blog/introducing-kiro/>
 - Tessl, spec-driven development:
   <https://tessl.io/>
-- Addy Osmani, *The New Software Lifecycle* (June 2026):
+- Addy Osmani, _The New Software Lifecycle_ (June 2026):
   <https://addyosmani.com/blog/new-sdlc-vibe-coding/>
-- Addy Osmani, *Agentic Code Quality* (August 2026):
+- Addy Osmani, _Agentic Code Quality_ (August 2026):
   <https://addyosmani.com/blog/agentic-code-quality/>
 - Agile Manifesto:
   <https://agilemanifesto.org/>

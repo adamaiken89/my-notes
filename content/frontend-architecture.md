@@ -1,69 +1,69 @@
-# Frontend Architecture
+# 前端架構
 
-Working notes on React state, component boundaries, and frontend system design.
+React 狀態、元件邊界與前端系統設計的工作筆記。
 
-## React State and Hooks
+## React 狀態與 Hooks
 
 ### `useState`
 
-- Owns state inside a component.
-- Exposes a setter so external events can update the state.
-- Can drive derived values and reactive chains; keep derived values computed where possible.
+- 管理元件內部狀態。
+- 暴露 setter，讓外部事件更新狀態。
+- 可驅動衍生值與響應式鏈；衍生值盡量即時計算。
 
 ### `useReducer`
 
-- Good when several related actions update the same state.
-- Pairs well with discriminated unions for actions and state transitions.
+- 適合多個相關動作更新同一狀態。
+- 配合 discriminated union 描述動作與狀態轉移。
 
 ### `useEffect`
 
-- Synchronizes a component with external systems: network, subscriptions, browser APIs.
-- Not a general data-flow tool; derived values usually belong in render.
-- Often replaced by event handlers, query libraries, or store subscriptions.
+- 同步元件與外部系統：網絡、訂閱、瀏覽器 API。
+- 不是通用數據流工具；衍生值通常應在 render 計算。
+- 常被事件處理器、query 庫或 store 訂閱取代。
 
 ### `useLayoutEffect`
 
-- Runs after DOM mutation but before the browser paints.
-- Use for measurements or layout adjustments needed to avoid visual glitches.
+- 在 DOM 變更後、瀏覽器繪製前執行。
+- 用於量測或版面調整，避免視覺閃爍。
 
 ### `useRef`
 
-- Stores a mutable value without triggering re-renders.
-- Can reference a DOM element or hold an imperative handle.
-- Mutate `.current`; assignment replaces the stored value.
+- 儲存可變值而不觸發重新渲染。
+- 可引用 DOM 元素或保存 imperative handle。
+- 直接修改 `.current`；賦值會取代所存值。
 
-## Component Composition
+## 元件組合
 
-### Sharing state
+### 狀態共享
 
-- Local state update -> owner component and its descendants re-render.
-- Share state upward with lifted state, or expose an imperative handle with `useRef` and `useImperativeHandle`.
-- Share state downward with props for one or a few layers.
-- Deep prop drilling is a signal to consider composition, Context, or a store.
-- Server state and client state are different problems:
-  - TanStack Query for remote server cache.
-  - Zustand for shared client state.
-  - React Hooks for component-local state.
-- Zustand selectors avoid subscribing a component to the whole store.
-- Context is useful for low-frequency values (theme, locale, session) and scoped providers.
-- Context can be nested and overridden; global stores are shared singletons.
+- 本地狀態更新 → 擁有該狀態的元件及其子孫重新渲染。
+- 向上共享：提升狀態 (lifted state)，或以 `useRef` + `useImperativeHandle` 暴露 imperative handle。
+- 向下共享：一至數層用 props 傳遞。
+- 深層 prop drilling 是訊號：考慮 composition、Context 或 store。
+- 伺服器狀態與客戶端狀態是不同問題：
+  - TanStack Query：遠端伺服器快取。
+  - Zustand：共享客戶端狀態。
+  - React Hooks：元件本地狀態。
+- Zustand selector 避免元件訂閱整個 store。
+- Context 適合低頻值（主題、語系、session）與局部 provider。
+- Context 可嵌套與覆寫；global store 是共享 singleton。
 
 ### `children`
 
 ```tsx
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react";
 
 function Parent({ children }: { children: ReactNode }) {
-  return <section>{children}</section>
+  return <section>{children}</section>;
 }
 
 // Usage
 <Parent>
   <Child />
-</Parent>
+</Parent>;
 ```
 
-### Context example
+### Context 範例
 
 ```tsx
 import {
@@ -74,87 +74,83 @@ import {
   type Dispatch,
   type ReactNode,
   type SetStateAction,
-} from 'react'
+} from "react";
 
 type CountContextValue = {
-  count: number
-  setCount: Dispatch<SetStateAction<number>>
-}
+  count: number;
+  setCount: Dispatch<SetStateAction<number>>;
+};
 
-const CountContext = createContext<CountContextValue | null>(null)
+const CountContext = createContext<CountContextValue | null>(null);
 
 function CountProvider({ children }: { children: ReactNode }) {
-  const [count, setCount] = useState(0)
-  const value = useMemo(() => ({ count, setCount }), [count])
+  const [count, setCount] = useState(0);
+  const value = useMemo(() => ({ count, setCount }), [count]);
 
   return (
-    <CountContext.Provider value={value}>
-      {children}
-    </CountContext.Provider>
-  )
+    <CountContext.Provider value={value}>{children}</CountContext.Provider>
+  );
 }
 
 function ChildComponent() {
-  const context = useContext(CountContext)
+  const context = useContext(CountContext);
   if (!context) {
-    throw new Error('ChildComponent must be used within CountProvider')
+    throw new Error("ChildComponent must be used within CountProvider");
   }
 
-  return <span>{context.count}</span>
+  return <span>{context.count}</span>;
 }
 ```
 
-Context is a dependency-injection mechanism, not automatically a state manager. A global service or logger can live in
-a module; a Context value is useful when a component tree needs a scoped or replaceable implementation.
+Context 是依賴注入機制，不自動等於狀態管理器。全域服務或 logger 可放在 module；Context 適合元件樹需要局部或可替換實作的場景。
 
-### Controlled vs uncontrolled inputs
+### 受控 vs 非受控輸入
 
-- Controlled inputs: React state is the source of truth; useful for validation and cross-field behavior.
-- Uncontrolled inputs: the DOM owns the value; read it with a ref or form submission.
-- For bulk submission and validation, choose one model deliberately instead of mixing both.
+- 受控：React state 為唯一真實來源；適合驗證與跨欄位行為。
+- 非受控：DOM 持有值；透過 ref 或表單提交讀取。
+- 大量提交與驗證時，明確選定一種模型，不要混用。
 
-## Frontend Engineering Challenges
+## 前端工程挑戰
 
-- Uncontrolled runtime environment: browsers, devices, network conditions, and extensions vary.
-- Non-engineering requirements matter: visual design, UX, copy, accessibility, and stakeholder taste.
-- Fast-moving ecosystem: CRA -> Vite, React/Vue/Angular, hooks/Redux/Zustand, changing testing tools.
-- Frontend code is event-driven and integrated with server interfaces, so end-to-end verification is hard.
-- Automated tests often cover less of the UI than backend tests and are slower than unit tests.
-- Much frontend advice is shallow or tool-specific; good architecture discussion is harder to find.
-- AI-assisted development shifts effort toward workflow definition, requirements, and review:
-  - define the system flow first;
-  - expand technical and non-technical requirements before coding;
-  - review generated work at both workflow and implementation levels.
+- 執行環境不可控：瀏覽器、裝置、網絡條件、擴充功能各異。
+- 非工程需求同樣重要：視覺設計、UX、文案、無障礙、利害關係人品味。
+- 生態快速演變：CRA → Vite、React/Vue/Angular、hooks/Redux/Zustand、測試工具更替。
+- 前端由事件驅動並整合伺服器介面，端到端驗證困難。
+- 自動化測試覆蓋通常少於後端，且比單元測試慢。
+- 大量前端建議流於表面或綁定工具；優質架構討論難找。
+- AI 輔助開發將重心轉向流程定義、需求與審查：
+  - 先定義系統流程；
+  - 寫碼前擴充技術與非技術需求；
+  - 同時審查流程與實作層面。
 
-## Architecture Concerns
+## 架構關注點
 
-- Constraints: make the right way easier than adding ad hoc patterns.
-- State boundaries: decide what is component state, shared client state, or remote server cache.
-- Domain boundaries: group by feature/domain; separate business rules from UI rendering.
-- Props and hooks: define what belongs in a component and what belongs in a custom hook.
-- Testing strategy: business-logic tests, component tests, and end-to-end flows.
-- Maintainability: keep feature code local; avoid unnecessary global abstractions.
-- UI component boundaries: keep components readable and focused on rendering and interaction.
+- 約束：令正確做法比臨時模式更容易。
+- 狀態邊界：決定元件狀態、共享客戶端狀態、遠端伺服器快取。
+- 領域邊界：按功能 / 領域分組；業務規則與 UI 渲染分離。
+- Props 與 hooks：界定什麼屬於元件、什麼屬於 custom hook。
+- 測試策略：業務邏輯測試、元件測試、端到端流程。
+- 可維護性：功能代碼保持局部；避免不必要全域抽象。
+- UI 元件邊界：元件保持可讀，專注渲染與互動。
 
-## Working Rules
+## 工作規則
 
-- Keep components reasonably small and easy to scan; split rendering helpers or hooks when a component becomes hard
-  to follow.
-- Prefer explicit data flow over hidden global coupling.
-- Keep server state in a query cache; do not mirror it into a global store without a clear reason.
-- Use store selectors narrowly to avoid over-subscription.
-- Prefer composition over deep prop drilling.
-- Use controlled inputs when validation or cross-field logic depends on the value.
-- Model interdependent state transitions explicitly with a reducer or store actions.
+- 元件保持合理細小、易於掃讀；難以理解時拆分渲染輔助或 hooks。
+- 偏好明確數據流，避免隱性全域耦合。
+- 伺服器狀態留在 query cache；無明確理由不要鏡像到 global store。
+- 狹窄使用 store selector，避免過度訂閱。
+- 優先 composition，避免深層 prop drilling。
+- 驗證或跨欄位邏輯依賴值時，使用受控輸入。
+- 以 reducer 或 store actions 明確建模相互依賴的狀態轉移。
 
-## LLM-Assisted Engineering
+## LLM 輔助工程
 
-- Use a blueprint-first structure: define types/contracts and a high-level component flow before implementation details.
-- Keep sub-rendering helpers and custom hooks after the main component when practical to preserve top-down readability.
-- Ask for the component contract and failure modes before asking for the full implementation.
-- Review generated UI against the state model, accessibility, loading, empty, and error states.
+- 藍圖優先：先定義型別 / 契約與高階元件流程，再談實作細節。
+- 實務上把 sub-rendering helper 與 custom hook 放在主元件之後，維持由上而下可讀性。
+- 先要求元件契約與失敗模式，再要求完整實作。
+- 對照狀態模型、無障礙、載入、空狀態與錯誤狀態審查生成的 UI。
 
-## References
+## 參考
 
 <https://github.com/enaqx/awesome-react>
 

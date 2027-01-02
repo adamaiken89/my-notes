@@ -1,116 +1,106 @@
-# Software Design and OOP
+# 軟件設計與 OOP
 
-## Background
+## 背景
 
-Software design → OOP → best practices and design patterns.
+軟件設計 → OOP → 最佳實踐與設計模式。
 
-## Purpose of Software Design
+## 軟件設計的目的
 
-Good software design keeps the amount of system change proportional to the size of the requirement: new requirements
-should require small changes, and existing code should be extended rather than modified where possible.
+良好設計讓系統改動量與需求大小成正比：新需求只需小幅改動；盡量擴展現有代碼，而非修改原有代碼。
 
-## OOP Definition (Human Terms)
+## OOP 的定義（從人的角度理解）
 
-OOP is a debatable concept. Two mainstream perspectives differ in emphasis rather than being contradictory.
+OOP 概念有爭議。兩種主流觀點只是側重點不同，並不矛盾。
 
-### By 4 Pillars
+### 以四大支柱理解
 
-Emphasis: what objects **contain** (data + methods). Structure and reuse.
+重點：物件**包含**什麼（數據 + 方法），關注結構與重用。
 
-- Encapsulation — bundle data + methods that operate on it; restrict direct state access from outside
-- Abstraction — hide implementation details; expose only essential interface (what, not how)
-- Inheritance — reuse existing functionality without affecting existing business rules
-- Polymorphism — same interface, different behaviour; child class can replace parent without changing caller (enables
-  Level 2 contract reuse)
+- **封裝 (Encapsulation)** — 將數據與操作數據的方法綁在一起，禁止外部直接存取狀態。
+- **抽象 (Abstraction)** — 隱藏實作細節，只暴露必要介面（講 what，不講 how）。
+- **繼承 (Inheritance)** — 重用既有功能，同時不改動原有業務規則。
+- **多型 (Polymorphism)** — 同一介面、不同行為；子類可替換父類而不影響呼叫者（支撐 Level 2 契約重用）。
 
-### By Interactions
+### 以互動理解
 
-Core OOP idea (Alan Kay): **messaging** between objects.
+OOP 核心（Alan Kay）：物件之間的**訊息傳遞**。
 
-- How objects communicate matters more than what they contain
-- Object A sends message (name + args) to Object B; B decides how to respond
-- Caller knows message format only, not B's internal state or implementation
-- Each object keeps its own state private — no direct access from outside
-- Message receiver determined at runtime — behavior depends on which object receives the message
+- 物件如何溝通，比物件包含什麼更重要。
+- 物件 A 向物件 B 發送訊息（名稱 + 參數），由 B 決定如何回應。
+- 呼叫者只知訊息格式，不知 B 的內部狀態與實作。
+- 每個物件自行維護私有狀態，外部無法直接存取。
+- 訊息接收者在執行期決定，行為取決於實際接收者。
 
-Same message, different receivers → different behavior (polymorphism at its core).
+同一訊息、不同接收者 → 不同行為，此即多型的本質。
 
-### My Interpretation
+### 我的理解
 
-1. A container (`class`) with private `states` (attributes) and `behaviours` (methods) that fetch or manipulate those
-   states.
+1. 容器（`class`）包含私有 `states`（屬性）與 `behaviours`（方法），方法負責讀取或操作這些狀態。
+2. `object` 使用 class 的業務規則前，必須先定義 class 所指定的必要狀態。
+3. 重用層級（由具體到抽象）：
 
-2. An `object` must define the necessary states that its `class` specifies before using the business rules in the
-   class.
+   - **Level 0（無重用）：** 複製貼上。重複風險最高，沒有槓桿。
 
-3. Levels of reuse, from concrete to abstract:
+   - **Level 1 — 實作重用（綁定業務邏輯）：**
+     重用單位是具體 class，代碼與行為一併重用。
+     - 直接使用：原樣實例化既有 class
+     - 組合：以成員方式委派給既有 class
+     - 繼承：擴充 class，覆寫部分行為
+       設計成本低、彈性低；業務邏輯已固化。
+       相關模式：Adapter、Decorator、Composite。
 
-   - **Level 0 (no reuse):** copy-paste. Highest duplication risk, no leverage.
+   - **Level 2 — 契約重用（重用流程，不綁業務邏輯）：**
+     重用單位是介面或抽象 class，重用結構與流程。
+     - 定義契約：方法簽名、輸入輸出型別、方法數量
+     - 各實作注入不同業務邏輯
+     - 呼叫者依賴契約，而非具體實作
+       設計成本較高、彈性高；執行期多型。
+       支撐依賴反轉與開閉原則。
+       相關模式：Strategy、Template Method、Observer、Command。
 
-   - **Level 1 — Implementation Reuse (business logic bound):**
-     The unit of reuse is a concrete class. Code and behavior are reused together.
-     - Direct use: instantiate the existing class as-is
-     - Composition: delegate to the existing class as a member
-     - Inheritance: extend the class, override parts
-     Low design effort, low flexibility; business logic is baked in.
-     Relevant patterns: Adapter, Decorator, Composite.
+   | 面向     | Level 1            | Level 2               |
+   | -------- | ------------------ | --------------------- |
+   | 重用單位 | 具體 class         | 介面 / 抽象 class     |
+   | 得到什麼 | 代碼 + 行為        | 僅結構 / 流程         |
+   | 綁定時機 | 編譯期、具體       | 執行期、多型          |
+   | 彈性     | 低（邏輯鎖死）     | 高（可自由替換實作）  |
+   | 容忍改動 | 低 — 改動會擴散    | 高 — 呼叫者解耦       |
+   | 設計成本 | 低 — 即時重用      | 較高 — 需前期設計契約 |
+   | 減少     | 代碼量（寫得更少） | 耦合（改得更少）      |
 
-   - **Level 2 — Contract Reuse (workflow reuse, business logic free):**
-     The unit of reuse is an interface or abstract class. Structure and flow are reused.
-     - Define contract: method signatures, input/output types, method count
-     - Implementations plug in different business logic
-     - Caller depends on the contract, not the concrete implementation
-     Higher design effort, high flexibility; runtime polymorphic.
-     Enables Dependency Inversion and the Open-Closed Principle.
-     Relevant patterns: Strategy, Template Method, Observer, Command.
+4. 契約：若業務規則共用同一流程，靜態檢查可強制一致契約 — 輸入輸出的參數型別、方法數量與名稱。這種由編譯器保證的合規支撐 Level 2。
 
-   | Axis             | Level 1                  | Level 2                          |
-   | ---------------- | ------------------------ | -------------------------------- |
-   | Unit of reuse    | Concrete class           | Interface / abstract class       |
-   | What you get     | Code + behavior bundled  | Structure / flow only            |
-   | Binding          | Compile-time, concrete   | Runtime, polymorphic             |
-   | Flexibility      | Low (logic locked)       | High (swap impl freely)          |
-   | Change tolerance | Low — change propagates  | High — caller decoupled          |
-   | Design effort    | Low — instant reuse      | Higher — upfront contract design |
-   | Reduces          | Code volume (write less) | Coupling (change less)           |
+## SOLID 與比較
 
-4. Contracts: if business rules share the same flow, static checking can enforce a consistent contract — input/output
-   parameter types, method count and names. This compiler-enforced compliance supports Level 2.
+### SOLID 五大原則
 
-## SOLID and Comparisons
+- 單一職責原則 (Single Responsibility Principle)
+- 開閉原則 (Open-Closed Principle)
+- 里氏替換原則 (Liskov Substitution Principle)
+- 介面隔離原則 (Interface Segregation Principle)
+- 依賴反轉原則 (Dependency Inversion Principle)
 
-### Five Principles of Good OOP (SOLID)
+### 兩個工作原則
 
-- Single Responsibility Principle
-- Open-Closed Principle
-- Liskov Substitution Principle
-- Interface Segregation Principle
-- Dependency Inversion Principle
+- **控制複雜度**：減少不必要依賴，將基礎設施代碼與領域代碼分離。
+- **重用業務規則**：透過更多重用，寫得更少。
 
-### Two Working Principles
+### OOP vs FP：關鍵差異
 
-- **Manage complexity**: reduce unnecessary dependencies; separate infrastructure code from domain code.
-- **Reuse business rules**: write less by reusing more.
+| 面向     | OOP                                         | FP                             |
+| -------- | ------------------------------------------- | ------------------------------ |
+| 重用單位 | class / 介面（Level 1 & 2）                 | 純函數                         |
+| 容忍改動 | 不平均 — 易變部分以介面隔離，穩定路徑被隱藏 | 平均 — 每次改動成本相近        |
+| 流程可見 | 封裝在方法呼叫後，僅呼叫點明確              | 全程以數據管道明確表達         |
+| 抽象成本 | 前期高（class / 契約設計），每次改動低      | 前期低，透過組合重複           |
+| 命名慣例 | 方法按*用途 / 角色*命名（呼叫者需要什麼）   | 函數按*行為*命名（實際做什麼） |
+| 適用時機 | 改動集中在特定區域                          | 改動平均分佈於整個系統         |
 
-### OOP vs FP: Key Differences
-
-| Axis              | OOP                                                                        | FP                                           |
-| ----------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| Unit of reuse     | Class / Interface (Levels 1 & 2)                                           | Pure function                                |
-| Change tolerance  | Uneven — isolate volatile parts behind interfaces, rigid cold paths hidden | Uniform — each change costs similar effort   |
-| Flow visibility   | Encapsulated behind method calls — explicit at call site only              | Explicit data pipelines throughout           |
-| Abstraction cost  | High upfront (class/contract design), low per change                       | Low upfront, repeats via composition         |
-| Naming convention | Methods named by *usage/role* (what caller needs)                          | Functions named by *behavior* (what it does) |
-| When to choose    | Change concentrated in specific areas                                      | Change evenly distributed across system      |
-
-## Reference
+## 參考
 
 - Software Design
-
   - (Article) [Design Stamina Hypothesis](https://martinfowler.com/bliki/DesignStaminaHypothesis.html)
-
 - Object Oriented Programming
-
   - (Video) [Object Oriented Programming is not what I thought](https://www.youtube.com/watch?v=TbP2B1ijWr8)
   - (Video) [SOLID Object-Oriented Design](https://www.youtube.com/watch?v=v-2yFMzxqwU)
   - (Video) [Talk Session: Polly Want a Message](https://www.youtube.com/watch?v=YtROlyWWhV0)
@@ -121,9 +111,7 @@ Same message, different receivers → different behavior (polymorphism at its co
     (Goodreads: 4.3/5)
   - Simple Object Design
   - Object Design Style Guide
-
 - Design Patterns
-
   - (Book) [Head First Design Patterns, 2nd Edition](https://www.oreilly.com/library/view/head-first-design/9781492077992)
   - (Book) [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.oreilly.com/library/view/design-patterns-elements/0201633612)
   - (Website) [Refactoring Guru (Design Patterns)](https://refactoring.guru/design-patterns)

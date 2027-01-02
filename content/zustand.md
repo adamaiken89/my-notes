@@ -1,11 +1,8 @@
-# Zustand - Complete Guide
+# Zustand 指南
 
-## What is Zustand?
+Zustand 是小型、快速且可擴充的 React 狀態管理方案，可視為簡化版 Redux。
 
-Zustand (German for "state") is a small, fast, and scalable state management solution for React. It is a simplified
-version of Redux.
-
-### Quick Example
+## 快速範例
 
 ```typescript
 import { create } from 'zustand'
@@ -36,259 +33,204 @@ function Controls() {
 }
 ```
 
-**Key Points:**
+重點：
 
-- With types, recommend separating `State` and `Actions` to isolate variables and methods
-- store hook can be called with a `selector` function: `useCountStore((state) => state.count)`
-- Only components using selected state will re-render when that state changes
-- Actions are functions that call `set` to update state
+- 型別上建議分開 `State` 與 `Actions`
+- hook 接受 selector：`useCountStore((state) => state.count)`
+- 只有選取到的狀態改變時，元件才會重新渲染
+- Action 透過 `set` 更新狀態
 
-## Why Zustand?
+## 為何選 Zustand？
 
-- **Avoid prop drilling**: Share state across components without passing props through multiple levels
-- **Simplify Redux flow**: No reducers, actions, or dispatch - direct state updates
-- **No Context Provider needed**: Works without wrapping your app in providers
-- **Better performance**: Uses selectors to prevent unnecessary re-renders
-- **Works outside React**: Can be used in vanilla JS/TS applications
+- **避免 prop drilling**：跨層共享狀態
+- **簡化 Redux 流程**：無 reducer、dispatch，直接更新
+- **不需 Provider**：不必包 Context
+- **效能較佳**：selector 避免多餘重新渲染
+- **可在 React 外使用**：支援 vanilla JS/TS
 
-## Core Concepts
+## 核心概念
 
-### 1. Store Creation
+### 1. 建立 Store
 
-Zustand store is created using the `create` function. It takes a function that receives `set` (and optionally `get`) and
-returns the initial state and actions.
+`create` 接收函式，該函式取得 `set`（可選 `get`）並回傳初始狀態與 actions。
 
 ```typescript
 const useCountStore = create<State & Actions>()((set, get) => ({
   count: 0,
   increment: (qty: number) => {
-    const currentCount = get().count
+    const currentCount = get().count;
     if (currentCount < 100) {
-      set((state) => ({ count: state.count + qty }))
+      set((state) => ({ count: state.count + qty }));
     }
   },
   decrement: (qty: number) => set((state) => ({ count: state.count - qty })),
-}))
+}));
 ```
 
 ### 2. Selectors
 
-Selectors allow you to subscribe to specific parts of the store, preventing unnecessary re-renders when unrelated state
-changes.
+Selector 只訂閱 store 的特定部分，避免無關狀態變動造成重新渲染。
 
 ```typescript
-// ✅ Good: Only subscribes to count
-const count = useCountStore((state) => state.count)
+// 好：只訂閱 count
+const count = useCountStore((state) => state.count);
 
-// ✅ Good: Only subscribes to increment function (stable reference)
-const increment = useCountStore((state) => state.increment)
+// 好：只訂閱 increment（參考穩定）
+const increment = useCountStore((state) => state.increment);
 
-// ✅ Good: Use the dedicated `useShallow` hook (Zustand v4.4+)
-import { useShallow } from 'zustand/react/shallow'
+// 好：多值 shallow 比較（Zustand v4.4+）
+import { useShallow } from "zustand/react/shallow";
 const { count: safeCount, increment: safeIncrement } = useCountStore(
-  useShallow((state) => ({ count: state.count, increment: state.increment }))
-)
+  useShallow((state) => ({ count: state.count, increment: state.increment })),
+);
 
-// ✅ Or use multiple atomic selectors:
-const selectedCount = useCountStore((state) => state.count)
-const selectedIncrement = useCountStore((state) => state.increment)
+// 或使用多個原子 selector
+const selectedCount = useCountStore((state) => state.count);
+const selectedIncrement = useCountStore((state) => state.increment);
 
-// ❌ Bad: Subscribes to entire state, re-renders on any change
-const store = useCountStore()
+// 壞：訂閱整個 state，任何變動都重新渲染
+const store = useCountStore();
 
-// ❌ Bad: Creates new object on every render, causes infinite updates
+// 壞：每次 render 產生新物件，造成無限更新
 const { count: badCount, increment: badIncrement } = useCountStore((state) => ({
   count: state.count,
   increment: state.increment,
-}))
+}));
 ```
 
 ### 3. Actions
 
-Actions are functions that update the store state using the `set` function.
+Action 透過 `set` 更新狀態。
 
-#### 3.1 State Merging
+#### 3.1 狀態合併
 
-Zustand automatically merges state updates. You don't need to spread the entire state:
+Zustand 自動合併頂層狀態，無需展開全部欄位：
 
 ```typescript
-// ✅ Good: Zustand merges automatically
-set((state) => ({ count: state.count + 1 }))
+// 好：自動合併
+set((state) => ({ count: state.count + 1 }));
 
-// ✅ Also works: Explicit merge (but unnecessary)
-set((state) => ({ ...state, count: state.count + 1 }))
+// 也可但多餘：手動合併
+set((state) => ({ ...state, count: state.count + 1 }));
 ```
 
-**For nested objects**, you need to merge manually:
+巢狀物件需手動合併：
 
 ```typescript
 type State = {
   user: {
-    name: string
-    age: number
-  }
-}
+    name: string;
+    age: number;
+  };
+};
 
-// ✅ Good: Merge nested object
+// 好
 set((state) => ({
-  user: { ...state.user, name: 'John' }
-}))
+  user: { ...state.user, name: "John" },
+}));
 
-// ❌ Bad: Loses age property
+// 壞：age 欄位遺失
 set((state) => ({
-  user: { name: 'John' }
-}))
+  user: { name: "John" },
+}));
 ```
 
-## Best Practices
+## 最佳實踐
 
-### 1. Keep Stores Small
+### 1. 保持 Store 精簡
 
-Split large stores into smaller, focused stores or use the slice pattern (see below).
+大型 store 拆成多個小型 store，或使用 slice 模式。
 
-### 2. Reference Actions as Functions
+### 2. 直接引用 Action 函式
 
-When selecting actions, reference them directly to get a **stable function reference**:
+選取 action 時應取得穩定的函式參考：
 
 ```typescript
-// ✅ Good: Stable reference — same function identity across renders
-const increment = useCountStore((state) => state.increment)
+// 好：每次 render 都是同一函式參考
+const increment = useCountStore((state) => state.increment);
 
-// ❌ Bad: New arrow function on every render
-const increment = () => useCountStore.getState().increment()
+// 壞：每次 render 建立新箭頭函式
+const increment = () => useCountStore.getState().increment();
 ```
 
-**Why the bad pattern is harmful:**
+壞範式每次 render 都產生新函式，會破壞 `React.memo`、讓 `useEffect` 持續重跑、並造成多餘的
+closure 配置與回收。selector 形式回傳 store creator 中定義的同一函式，整個 store
+生命週期內都穩定。
 
-`() => useCountStore.getState().increment()` expression creates a **new arrow function every render**. This causes:
+### 3. 複雜更新使用 Immer
 
-- **Broken memoization** — if passed to a `React.memo` child, the child re-renders because the prop (the new function)
-  changes every time
-- **Spurious effect re-runs** — if used in `useEffect`/`useCallback` dependencies, the effect fires on every render
-- **Unnecessary child work** — even without memo, any component receiving the function as a prop allocates and
-  garbage-collects the closure each render
-
-The selector form `useCountStore((s) => s.increment)` returns the **same function reference** that was defined in the
-store creator, so it's stable for the entire lifetime of the store (unless the store itself replaces the action).
-
-### 3. Using Immer for Complex Updates
-
-For deeply nested state, use Immer to write simpler update logic:
+深層巢狀狀態可用 Immer 簡化：
 
 ```typescript
-import { produce } from 'immer'
+import { produce } from "immer";
 
 type State = {
   deep: {
     nested: {
       obj: {
-        count: number
-      }
-    }
-  }
-}
+        count: number;
+      };
+    };
+  };
+};
 
 const useStore = create<State & { immerInc: () => void }>()((set) => ({
   deep: {
     nested: {
       obj: {
-        count: 0
-      }
-    }
+        count: 0,
+      },
+    },
   },
   immerInc: () =>
-    set(produce((state: State) => {
-      ++state.deep.nested.obj.count
-    })),
-}))
+    set(
+      produce((state: State) => {
+        ++state.deep.nested.obj.count;
+      }),
+    ),
+}));
 ```
 
-### 4. Disable Merging (Replace Entire State)
-
-To replace the entire state instead of merging:
+### 4. 停用合併（取代整個 State）
 
 ```typescript
-// Replace entire state (disable merging)
-// Zustand v5: the second argument is a boolean, not an options object.
-set(newState, true)
+// 取代整個 state
+// Zustand v5：第二個參數是 boolean，不是 options 物件
+set(newState, true);
 ```
 
-### 5. When to use `get()` / `getState()`
+### 5. 何時使用 `get()` / `getState()`
 
-- **Inside the store definition (`create((set, get) => ...)`)**
-  - Use `get()` when an action needs the *latest* state snapshot, especially for logic that depends on current values or
-    runs asynchronously (to avoid stale closures).
-  - Example: `const count = get().count` before deciding how to `set`.
+- **Store 定義內**：需要最新狀態快照或 async 邏輯時用 `get()`，避免 stale closure
+- **React 外**：在 API client、事件處理、WebSocket 等用 `useStore.getState()`，只讀取不訂閱
+- **React 元件內**：渲染用 `useStore((state) => ...)`；`getState()` 僅用於不需要重新渲染的一次性讀取
 
-- **Outside React (vanilla code, services, utilities)**
-  - Use `useStore.getState()` (or `store.getState()` for vanilla stores) in non-React modules: API clients, event
-    handlers, WebSocket callbacks, logging, etc.
-  - This gives you the current state without subscribing anything to updates.
+## 進階模式
 
-- **Inside React components (rarely)**
-  - For rendering UI, **do not** rely on `getState()` because it doesn't subscribe the component to updates. Prefer
-    `useStore((state) => state.someField)` or generated selectors.
-  - Only reach for `getState()` in components for true one-off reads where you explicitly don’t want re-renders (which
-    is uncommon).
+### 模式 1：Store 外的 Actions
 
-## Advanced Patterns
-
-### Pattern 1: Actions Outside the Store
-
-You can define actions outside the store using `setState`:
+以 `setState` 在 store 外定義 actions：
 
 ```typescript
 export const useBoundStore = create(() => ({
   count: 0,
-  text: 'hello',
-}))
+  text: "hello",
+}));
 
-// Actions defined outside the store
 export const inc = () =>
-  useBoundStore.setState((state) => ({ count: state.count + 1 }))
+  useBoundStore.setState((state) => ({ count: state.count + 1 }));
 
-export const setText = (text: string) =>
-  useBoundStore.setState({ text })
+export const setText = (text: string) => useBoundStore.setState({ text });
 
-// Usage in components
-function Component() {
-  const count = useBoundStore((state) => state.count)
-
-  return (
-    <div>
-      <p>{count}</p>
-      <button onClick={inc}>Increment</button>
-      {/* No need to use hook for actions */}
-    </div>
-  )
-}
+// 元件中直接使用，不需 hook 包裝 action
+const count = useBoundStore((state) => state.count);
 ```
 
-**Advantages:**
+優點：不需 hook 即可呼叫、利於 code splitting、可獨立匯入。缺點：型別較不安全、不易使用 `get()`。
 
-- Actions don't require a hook to call
-- Facilitates code splitting
-- Actions can be imported separately
-- Useful for actions that don't need to be part of the store type
+### 模式 2：Slice 模式
 
-**Disadvantages:**
-
-- Less type-safe (actions not part of store type)
-- Can't use `get()` inside actions easily
-
-### Pattern 2: Slice Pattern
-
-slice pattern allows you to split a large store into smaller, manageable pieces. Each slice is a function that receives
-`set` and `get` and returns a partial store.
-
-**Benefits:**
-
-- Organize related state and actions together
-- Reuse slices across different stores
-- Easier to maintain and test
-- Better code splitting
-
-**Example:**
+將大型 store 拆成接收 `set`/`get` 並回傳部分 store 的 slice 函式。
 
 ```typescript
 // fishSlice.ts
@@ -296,78 +238,60 @@ export const createFishSlice = (set: any) => ({
   fishes: 0,
   addFish: () => set((state: any) => ({ fishes: state.fishes + 1 })),
   removeFish: () => set((state: any) => ({ fishes: state.fishes - 1 })),
-})
+});
 
 // bearSlice.ts
 export const createBearSlice = (set: any) => ({
   bears: 0,
   addBear: () => set((state: any) => ({ bears: state.bears + 1 })),
   removeBear: () => set((state: any) => ({ bears: state.bears - 1 })),
-})
+});
 
-// Combined slice that uses other slices
-export const createBearFishSlice = (set: any, get: any) => ({
-  addBearAndFish: () => {
-    get().addBear()
-    get().addFish()
-  },
-})
-```
-
-**Combining slices:**
-
-```typescript
-// store.ts
-import { create } from 'zustand'
-import { createBearSlice } from './bearSlice'
-import { createFishSlice } from './fishSlice'
-import { createBearFishSlice } from './bearFishSlice'
-
+// store.ts：組合 slice
 export const useBoundStore = create((...a) => ({
   ...createBearSlice(...a),
   ...createFishSlice(...a),
-  ...createBearFishSlice(...a),
-}))
+}));
 ```
 
-**Type-safe slices:**
+型別安全寫法：
 
 ```typescript
-import { StateCreator } from 'zustand'
+import { StateCreator } from "zustand";
 
 type FishSlice = {
-  fishes: number
-  addFish: () => void
-}
+  fishes: number;
+  addFish: () => void;
+};
 
 type BearSlice = {
-  bears: number
-  addBear: () => void
-}
+  bears: number;
+  addBear: () => void;
+};
 
 const createFishSlice: StateCreator<FishSlice> = (set) => ({
   fishes: 0,
   addFish: () => set((state) => ({ fishes: state.fishes + 1 })),
-})
+});
 
 const createBearSlice: StateCreator<BearSlice> = (set) => ({
   bears: 0,
   addBear: () => set((state) => ({ bears: state.bears + 1 })),
-})
+});
 
 export const useBoundStore = create<FishSlice & BearSlice>()((...a) => ({
   ...createFishSlice(...a),
   ...createBearSlice(...a),
-}))
+}));
 ```
 
-**Important:** Do not `persist` inside slices. Apply persistence at the combined store level:
+不要在 slice 內使用 `persist`，應套用在組合後的 store：
 
 ```typescript
-import { create } from 'zustand'
-import { createBearSlice } from './bearSlice'
-import { createFishSlice } from './fishSlice'
-import { persist } from 'zustand/middleware'
+import { create } from "zustand";
+import { createBearSlice } from "./bearSlice";
+import { createFishSlice } from "./fishSlice";
+import { persist } from "zustand/middleware";
 
 export const useBoundStore = create(
   persist(
@@ -375,76 +299,70 @@ export const useBoundStore = create(
       ...createBearSlice(...a),
       ...createFishSlice(...a),
     }),
-    { name: 'bound-store' },
+    { name: "bound-store" },
   ),
-)
+);
 ```
 
-### Pattern 3: Auto-Generated Selectors
-
-Create a helper function to auto-generate selectors for each store property:
+### 模式 3：自動產生 Selectors
 
 ```typescript
-import { StoreApi, UseBoundStore } from 'zustand'
+import { StoreApi, UseBoundStore } from "zustand";
 
 type WithSelectors<S> = S extends { getState: () => infer T }
   ? S & { use: { [K in keyof T]: () => T[K] } }
-  : never
+  : never;
 
 const createSelectors = <S extends UseBoundStore<StoreApi<object>>>(
   _store: S,
 ) => {
-  const store = _store as WithSelectors<typeof _store>
-  store.use = {}
+  const store = _store as WithSelectors<typeof _store>;
+  store.use = {};
   for (const k of Object.keys(store.getState())) {
-    ;(store.use as any)[k] = () => store((s) => s[k as keyof typeof s])
+    (store.use as any)[k] = () => store((s) => s[k as keyof typeof s]);
   }
 
-  return store
-}
+  return store;
+};
 ```
-
-**Usage:**
 
 ```typescript
 const useBearStoreBase = create(() => ({
   bears: 0,
   increment: () => {},
-}))
+}));
 
-const useBearStore = createSelectors(useBearStoreBase)
+const useBearStore = createSelectors(useBearStoreBase);
 
-// Now you can use auto-generated selectors
-const bears = useBearStore.use.bears()
-const increment = useBearStore.use.increment()
+// 使用自動產生的 selectors
+const bears = useBearStore.use.bears();
+const increment = useBearStore.use.increment();
 ```
 
-### Pattern 4: Using `combine` Middleware
-
-`combine` middleware separates state and actions more explicitly:
+### 模式 4：使用 `combine`
 
 ```typescript
-import { create } from 'zustand'
-import { combine } from 'zustand/middleware'
+import { create } from "zustand";
+import { combine } from "zustand/middleware";
 
 const useBearStore = create(
   combine({ bears: 0 }, (set) => ({
     increase: (by: number) => set((state) => ({ bears: state.bears + by })),
   })),
-)
+);
 ```
 
-This provides better TypeScript inference and clearer separation.
+`combine` 明確分離狀態與 actions，TypeScript 推論也更好。
 
-## Middleware
+## 中介層
 
-### Persist Middleware
+### Persist
 
-Save store state to localStorage/sessionStorage:
+將狀態存到 localStorage/sessionStorage：
 
 ```typescript
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 const useStore = create(
   persist(
@@ -453,21 +371,21 @@ const useStore = create(
       increment: () => set((state) => ({ count: state.count + 1 })),
     }),
     {
-      name: 'storage-key', // unique name for localStorage key
-      // Optional: customize what gets persisted
-      partialize: (state) => ({ count: state.count }), // only persist count
-    }
-  )
-)
+      name: "storage-key", // localStorage key 名稱
+      // 可選：只持久化部分狀態
+      partialize: (state) => ({ count: state.count }),
+    },
+  ),
+);
 ```
 
-### DevTools Middleware
+### DevTools
 
-Connect to Redux DevTools:
+連接 Redux DevTools：
 
 ```typescript
-import { create } from 'zustand'
-import { devtools } from 'zustand/middleware'
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
 
 const useStore = create(
   devtools(
@@ -475,18 +393,16 @@ const useStore = create(
       count: 0,
       increment: () => set((state) => ({ count: state.count + 1 })),
     }),
-    { name: 'MyStore' }
-  )
-)
+    { name: "MyStore" },
+  ),
+);
 ```
 
-### Combining Middleware
-
-You can combine multiple middleware:
+### 組合多個中介層
 
 ```typescript
-import { create } from 'zustand'
-import { devtools, persist } from 'zustand/middleware'
+import { create } from "zustand";
+import { devtools, persist } from "zustand/middleware";
 
 const useStore = create(
   devtools(
@@ -495,126 +411,123 @@ const useStore = create(
         count: 0,
         increment: () => set((state) => ({ count: state.count + 1 })),
       }),
-      { name: 'storage-key' }
+      { name: "storage-key" },
     ),
-    { name: 'MyStore' }
-  )
-)
+    { name: "MyStore" },
+  ),
+);
 ```
 
-## Vanilla Store vs React Store
+## Vanilla Store 與 React Store
 
-### Vanilla Store (`createStore`)
+### Vanilla Store（`createStore`）
 
-Use `createStore` when you need Zustand outside React:
+React 外使用 Zustand：
 
 ```typescript
-import { createStore } from 'zustand/vanilla'
+import { createStore } from "zustand/vanilla";
 
 const store = createStore((set) => ({
   count: 0,
   increment: () => set((state) => ({ count: state.count + 1 })),
-}))
+}));
 
-// Use outside React
-store.getState().count
-store.getState().increment()
+// React 外使用
+store.getState().count;
+store.getState().increment();
 
-// Use inside React (need to create hook)
-import { useStore } from 'zustand'
+// React 內使用（需建立 hook）
+import { useStore } from "zustand";
 
-const count = useStore(store, (state) => state.count)
+const count = useStore(store, (state) => state.count);
 ```
 
-### React Store (`create`)
+### React Store（`create`）
 
-Use `create` for React components (most common):
+React 元件最常用：
 
 ```typescript
-import { create } from 'zustand'
+import { create } from "zustand";
 
 const useStore = create((set) => ({
   count: 0,
   increment: () => set((state) => ({ count: state.count + 1 })),
-}))
+}));
 
-// Use in React components
-const count = useStore((state) => state.count)
+// React 元件內使用
+const count = useStore((state) => state.count);
 ```
 
-## Common Pitfalls & Solutions
+## 常見陷阱與解法
 
-### 1. Infinite Re-render Loop
+### 1. 無限重新渲染
 
-**Problem:** Creating new objects in selectors causes infinite updates
+Selector 每次產生新物件會造成無限更新。
 
 ```typescript
-// ❌ Bad: Creates new object every render
+// 壞：每次 render 產生新物件
 const { count, text } = useStore((state) => ({
   count: state.count,
-  text: state.text
-}))
+  text: state.text,
+}));
 ```
 
-**Solution:** Use atomic selectors or `useShallow`
+解法：原子 selector 或 `useShallow`。
 
 ```typescript
-// ✅ Good: Separate selectors
-const count = useStore((state) => state.count)
-const text = useStore((state) => state.text)
+// 好：分開 selector
+const count = useStore((state) => state.count);
+const text = useStore((state) => state.text);
 
-// ✅ Good: Shallow comparison with useShallow
-import { useShallow } from 'zustand/react/shallow'
+// 好：useShallow 淺比較
+import { useShallow } from "zustand/react/shallow";
 const { count, text } = useStore(
-  useShallow((state) => ({ count: state.count, text: state.text }))
-)
+  useShallow((state) => ({ count: state.count, text: state.text })),
+);
 ```
 
-### 2. Stale Closures
+### 2. Stale Closure
 
-**Problem:** Capturing a state snapshot before an async boundary and writing it back later can overwrite newer updates.
+在 async 邊界前捕捉狀態快照、之後寫回，會覆蓋較新的更新。
 
 ```typescript
-// ❌ Bad: captures count now and overwrites any updates made before the timeout runs
+// 壞：捕捉當下 count，timeout 後覆蓋期間的更新
 const incrementLater = () => {
-  const currentCount = get().count
+  const currentCount = get().count;
   setTimeout(() => {
-    set({ count: currentCount + 1 })
-  }, 1000)
-}
+    set({ count: currentCount + 1 });
+  }, 1000);
+};
 ```
 
-**Solution:** Use a functional updater so `set` reads the latest state when it runs. Use `get()` only when you need to
-read or branch on current state immediately.
+解法：使用函式更新讓 `set` 讀取最新狀態；`get()` 只用在需要立即讀取或判斷時。
 
 ```typescript
-// ✅ Good: reads the latest count when the timeout runs
+// 好：timeout 執行時讀取最新 count
 const incrementLater = () => {
   setTimeout(() => {
-    set((state) => ({ count: state.count + 1 }))
-  }, 1000)
-}
+    set((state) => ({ count: state.count + 1 }));
+  }, 1000);
+};
 ```
 
-### 3. Over-subscribing
+### 3. 過度訂閱
 
-**Problem:** Component re-renders when unrelated state changes
+訂閱整個 store 會讓無關狀態變動也觸發重新渲染。
 
 ```typescript
-// ❌ Bad: Subscribes to entire store
-const store = useStore()
+// 壞：訂閱整個 store
+const store = useStore();
 ```
 
-**Solution:** Use specific selectors
+解法：只選取需要的狀態。
 
 ```typescript
-// ✅ Good: Only subscribes to count
-const count = useStore((state) => state.count)
+// 好：只訂閱 count
+const count = useStore((state) => state.count);
 ```
 
-## Complete Example: Todo App
-
-Here's a complete example putting it all together:
+## 完整範例：Todo App
 
 ```typescript
 // types.ts
@@ -645,7 +558,7 @@ export const useTodoStore = create<TodoState & TodoActions>()(
   devtools(
     persist(
       (set) => ({
-        // State
+        // 狀態
         todos: [],
         filter: 'all',
 
@@ -688,7 +601,7 @@ export const useTodoStore = create<TodoState & TodoActions>()(
   )
 )
 
-// Selectors (computed values)
+// Selectors（衍生資料）
 export const useFilteredTodos = () => {
   const todos = useTodoStore((state) => state.todos)
   const filter = useTodoStore((state) => state.filter)
@@ -708,23 +621,50 @@ function TodoApp() {
   const setFilter = useTodoStore((state) => state.setFilter)
   const filter = useTodoStore((state) => state.filter)
   const filteredTodos = useFilteredTodos()
+  const [text, setText] = useState('')
 
   return (
     <div>
-      <TodoInput onAdd={addTodo} />
-      <TodoFilter filter={filter} onFilterChange={setFilter} />
-      <TodoList todos={filteredTodos} />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          const trimmed = text.trim()
+          if (!trimmed) return
+          addTodo(trimmed)
+          setText('')
+        }}
+      >
+        <input
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <button type="submit">Add</button>
+      </form>
+      {(['all', 'active', 'completed'] as const).map((option) => (
+        <button
+          key={option}
+          onClick={() => setFilter(option)}
+          disabled={filter === option}
+        >
+          {option}
+        </button>
+      ))}
+      <ul>
+        {filteredTodos.map((todo) => (
+          <TodoItem key={todo.id} todo={todo} />
+        ))}
+      </ul>
     </div>
   )
 }
 
 function TodoItem({ todo }: { todo: Todo }) {
-  // Only subscribe to actions, not state
+  // 只訂閱 actions，不訂閱狀態
   const toggleTodo = useTodoStore((state) => state.toggleTodo)
   const deleteTodo = useTodoStore((state) => state.deleteTodo)
 
   return (
-    <div>
+    <li>
       <input
         type="checkbox"
         checked={todo.completed}
@@ -732,145 +672,88 @@ function TodoItem({ todo }: { todo: Todo }) {
       />
       <span>{todo.text}</span>
       <button onClick={() => deleteTodo(todo.id)}>Delete</button>
-    </div>
-  )
-}
-
-function TodoList({ todos }: { todos: Todo[] }) {
-  return (
-    <ul>
-      {todos.map((todo) => (
-        <li key={todo.id}>
-          <TodoItem todo={todo} />
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function TodoFilter({
-  filter,
-  onFilterChange,
-}: {
-  filter: 'all' | 'active' | 'completed'
-  onFilterChange: (filter: 'all' | 'active' | 'completed') => void
-}) {
-  return (
-    <div>
-      {(['all', 'active', 'completed'] as const).map((option) => (
-        <button
-          key={option}
-          onClick={() => onFilterChange(option)}
-          disabled={filter === option}
-        >
-          {option}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function TodoInput({ onAdd }: { onAdd: (text: string) => void }) {
-  const [text, setText] = useState('')
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        const trimmed = text.trim()
-        if (!trimmed) return
-        onAdd(trimmed)
-        setText('')
-      }}
-    >
-      <input value={text} onChange={(event) => setText(event.target.value)} />
-      <button type="submit">Add</button>
-    </form>
+    </li>
   )
 }
 ```
 
-## Quick Reference
+## 快速參考
 
-### Creating a Store
+### 建立 Store
 
 ```typescript
-import { create } from 'zustand'
+import { create } from "zustand";
 
 const useStore = create((set, get) => ({
-  // state
+  // 狀態
   count: 0,
-  // actions
+  // Actions
   increment: () => set((state) => ({ count: state.count + 1 })),
-}))
+}));
 ```
 
-### Using in Components
+### 在元件中使用
 
 ```typescript
-// Select state
-const count = useStore((state) => state.count)
+// 選取狀態
+const count = useStore((state) => state.count);
 
-// Select action
-const increment = useStore((state) => state.increment)
+// 選取 action
+const increment = useStore((state) => state.increment);
 
-// Multiple values (use useShallow)
-import { useShallow } from 'zustand/react/shallow'
+// 多個值（使用 useShallow）
+import { useShallow } from "zustand/react/shallow";
 const { count: selectedCount, increment: selectedIncrement } = useStore(
-  useShallow((state) => ({ count: state.count, increment: state.increment }))
-)
+  useShallow((state) => ({ count: state.count, increment: state.increment })),
+);
 ```
 
-### Updating State
+### 更新狀態
 
 ```typescript
-// Simple update
-set({ count: 5 })
+// 簡單更新
+set({ count: 5 });
 
-// Functional update
-set((state) => ({ count: state.count + 1 }))
+// 函式更新
+set((state) => ({ count: state.count + 1 }));
 
-// Read current state
-const currentCount = get().count
+// 讀取目前狀態
+const currentCount = get().count;
 
-// Replace entire state
-set(newState, true)
+// 取代整個狀態
+set(newState, true);
 ```
 
-### Outside React
+### React 外使用
 
 ```typescript
-// Get state
-const count = useStore.getState().count
+// 讀取狀態
+const count = useStore.getState().count;
 
-// Update state
-useStore.setState({ count: 5 })
+// 更新狀態
+useStore.setState({ count: 5 });
 
-// Subscribe
+// 訂閱
 const unsubscribe = useStore.subscribe((state) => {
-  console.log('State changed:', state)
-})
+  console.log("State changed:", state);
+});
 ```
 
-### `set` Gotchas
+### `set` 注意事項
 
-- **Return the expected state shape:** for object stores use `set((state) => ({ count: state.count + 3 }))`.
-  Returning `undefined` is a no-op
-- **Don't use `async` updaters:** `set(async (state) => ({ ... }))` doesn't work — do the async work outside `set`, then
-  call `set` with the result
-- **`set` only sets state:** use it to update values, not to call other store actions (call those directly)
-- **Don't put promises in state:** resolve async data before calling `set`; storing a pending Promise breaks
-  serialization and selectors
-- **`set` is synchronous but re-renders are batched:** React may batch multiple `set` calls into a single render — rely
-  on `get()` if you need the absolute latest state in a subsequent action
+- **回傳預期狀態形狀**：物件型 store 用 `set((state) => ({ count: state.count + 3 }))`；回傳 `undefined` 等於 no-op
+- **不要用 async updater**：`set(async (state) => ...)` 無效，非同步工作完成後再呼叫 `set`
+- **`set` 只更新狀態**：不要在其中呼叫其他 store action，直接呼叫即可
+- **不要把 Promise 放進狀態**：先 resolve 再 `set`，否則會破壞序列化與 selector
+- **`set` 是同步的，但重新渲染會批次化**：後續 action 需要絕對最新狀態時用 `get()`
 
-## Related Notes
+## 相關筆記
 
 - [Zustand vs Signals](./zustand-vs-signals.md)
 
-## Resources
+## 資源
 
-- [Official Documentation](https://zustand.docs.pmnd.rs/)
+- [官方文件](https://zustand.docs.pmnd.rs/)
 - [Flux-Inspired Practice Guide](https://zustand.docs.pmnd.rs/guides/flux-inspired-practice)
 - [Zustand with Context API – An Advanced Pattern](https://www.youtube.com/watch?v=1Fi4hK7L1ec)
 - [5 Zustand BEST Practices in 5 Minutes](https://www.youtube.com/watch?v=6tEQ1nJZ51w)
