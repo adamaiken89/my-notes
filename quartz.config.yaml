@@ -3,5 +3,5 @@ extends: default
 configuration:
   pageTitle: Notes 2025
   # Worker URL or custom domain, without https://
-  baseUrl: notes-2025.adamaiken89.workers.dev
+  baseUrl: learning-notes.adamaiken89.workers.dev
   publishAssets: referenced
