@@ -57,7 +57,7 @@ function Counter() {
 | **Derived state** | Manual selector or `get` + computed | `computed()` — auto-tracking, no deps array |
 | **Middleware** | persist, devtools, immer, etc. | None (bring your own) |
 | **DevTools** | Redux DevTools via `devtools()` | None built-in |
-| **Bundle** | Approx. 1 KB | Approx. 3 KB (signals-core + React adapter) |
+| **Bundle** | Small core; depends on imports | Signals core plus React integration |
 
 ## TC39 Signals proposal
 
@@ -82,31 +82,25 @@ how or when React or Zustand will adopt it.
 - **Zustand** — global app state, cross-component shared state, state with side-effect middleware (persist, devtools),
   vanilla JS modules
 - **Signals** — high-frequency updates (animations, real-time data), you want automatic fine-grained reactivity,
-  building a new project that can use the Babel transform
+  and your app can adopt the library's React integration (`useSignals()` or the Babel transform)
 - **Both** — not uncommon. A signal-based derived value can read from a Zustand store via `subscribe`, and Zustand
   actions can write to signals.
 
 ---
 
-## Zustand: Pros and Cons (with Examples)
+## Zustand trade-offs (with examples)
 
-### ✅ Pros
+### Strengths
 
-#### 1. Tiny Bundle, Zero Config
+#### 1. Small Core, Minimal Setup
 
-```text
-// package.json size comparison (gzipped)
-zustand:      ~1 KB
-@reduxjs/toolkit: ~11 KB
-recoil:       ~19 KB
-@preact/signals-react: ~3 KB
-```
-
-Just `npm install zustand` — no providers, no Babel plugins, no `index.tsx` changes.
+Zustand has a small core and does not require a provider or Babel plugin. Actual bundle impact depends on the version,
+imports, and tree-shaking, so measure it for your app (for example with Bundlephobia or packagephobia against the
+installed versions) rather than relying on fixed figures.
 
 #### 2. Works Outside React
 
-This is the single biggest differentiator vs hooks-based solutions:
+Zustand state can be read and updated outside React through `getState()`, `setState()`, and actions:
 
 ```typescript
 // ✅ Zustand: Read/write from anywhere
@@ -136,37 +130,50 @@ or use the Babel transform to track dependencies.
 
 #### 3. Selector-Based Re-render Control
 
-You decide exactly what a component subscribes to — no magic:
+Components can subscribe to specific values or actions:
 
 ```typescript
-const useStore = create(() => ({
+import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+
+type Store = {
+  user: { name: string; avatar: string }
+  notifications: { read: boolean }[]
+  theme: 'light' | 'dark'
+  updateUser: (name: string) => void
+}
+
+const useStore = create<Store>()((set) => ({
   user: { name: 'Alice', avatar: 'alice.png' },
   notifications: [],
   theme: 'dark',
+  updateUser: (name) =>
+    set((state) => ({ user: { ...state.user, name } })),
 }))
 
-// ✅ Only re-renders when user.name changes
-const name = useStore((s) => s.user.name)
+// Only re-renders when user.name changes
+const userName = useStore((s) => s.user.name)
 
-// ✅ Only re-renders when notifications change
-const unread = useStore((s) => s.notifications.filter((n) => !n.read).length)
+// Only re-renders when the unread count changes
+const unread = useStore(
+  (s) => s.notifications.filter((n) => !n.read).length
+)
 
-// ✅ Never re-renders (stable reference)
+// Stable action reference — does not trigger re-renders by itself
 const updateUser = useStore((s) => s.updateUser)
 
-// ✅ Shallow compare multiple values
-import { useShallow } from 'zustand/react/shallow'
+// Shallow compare multiple selected values
 const { name, theme } = useStore(
   useShallow((s) => ({ name: s.user.name, theme: s.theme }))
 )
 ```
 
-Compare to signals where `.value` reads are auto-tracked — convenient but can be surprising when you read a signal
-inside a callback or an `effect()` and unintentionally subscribe to it.
+Signals auto-track `.value` reads, which reduces selector boilerplate, but reads inside callbacks or `effect()` can
+still create subscriptions you did not intend.
 
 #### 4. Middleware Ecosystem
 
-Built-in middleware that works out of the box:
+Built-in middleware options include:
 
 ```typescript
 import { create } from 'zustand'
@@ -193,56 +200,73 @@ const useStore = create(
 
 With signals, you'd need to wire up persistence, devtools, and immer manually.
 
-#### 5. Predictable, Explicit Updates
+#### 5. Explicit Update Boundary
 
-State only changes when you call `set()` — no proxy magic, no hidden mutations:
+Updates normally go through `set()` inside actions, which gives a clear place to trace and test changes. If you opt into
+the `immer` middleware, mutative syntax is available inside the `set()` callback, but it is scoped to that middleware
+and update:
 
 ```typescript
-// Zustand: you see exactly where state changes
+// Plain Zustand: return the next state
 set((state) => ({ count: state.count + 1 }))
 
-// Valtio: mutation-based (proxied)
-state.count++ // fine, but harder to trace who mutated what
-
-// Signals: .value assignment
-count.value++ // also mutation-based at the signal level
+// With immer middleware: mutation syntax inside set()
+immer((set) => ({
+  todos: [],
+  addTodo: (text) =>
+    set((state) => {
+      state.todos.push({ text, done: false })
+    }),
+}))
 ```
 
-This makes Zustand easier to debug, test, and reason about in large codebases.
+This can make state transitions easier to trace and test, but it does not eliminate proxy or mutation mechanisms when
+Immer or similar tools are used.
 
 ---
 
-### ❌ Cons
+### Limitations
 
 #### 1. Manual Selector Optimization (Footgun)
 
 Get selectors wrong and you cause infinite re-renders or over-subscription:
 
 ```typescript
+import { create } from 'zustand'
+
+const useStore = create(() => ({
+  count: 0,
+  text: 'hello',
+  increment: () => {},
+}))
+
 // ❌ BAD: New object every render → infinite loop
-const { count, text } = useStore((state) => ({
+const { count: badCount, text: badText } = useStore((state) => ({
   count: state.count,
   text: state.text,
 }))
 
-// ❌ BAD: Pulling entire store → re-renders on ANY change
+// ❌ BAD: Subscribes to entire store → re-renders on any change
 const store = useStore()
 
-// ❌ BAD: Destructuring the hook result
+// ❌ BAD: Destructures the whole store
 const { count, increment } = useStore()
+```
 
+```typescript
 // ✅ Fix: atomic selectors
 const count = useStore((s) => s.count)
 const text = useStore((s) => s.text)
 
 // ✅ Fix: shallow comparison with useShallow
 import { useShallow } from 'zustand/react/shallow'
-const { count, text } = useStore(
+const { count: shallowCount, text: shallowText } = useStore(
   useShallow((s) => ({ count: s.count, text: s.text }))
 )
 ```
 
-Signals avoid this entirely — auto-tracking guarantees you only re-run what reads the signal.
+Signals remove this manual selector footgun: reads are auto-tracked. React integration still has its own trade-offs,
+such as requiring `useSignals()` or the Babel transform for optimal updates.
 
 #### 2. No Built-in Derived State
 
@@ -324,12 +348,18 @@ dependency for free.
 #### 4. Selectors Break with Destructuring / Rest
 
 ```typescript
+import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+
+const useStore = create(() => ({
+  user: { name: 'Alice', email: 'alice@example.com', avatar: 'alice.png' },
+}))
+
 // ❌ Destructuring subscribes to the full object
-const { name, ...rest } = useStore((s) => s.user)
-// rest contains everything in user — any user prop change re-renders
+const { name: fullName, ...fullRest } = useStore((s) => s.user)
+// fullRest contains email and avatar — any user prop change re-renders
 
 // ✅ Fix: be explicit
-import { useShallow } from 'zustand/react/shallow'
 const name = useStore((s) => s.user.name)
 const rest = useStore(
   useShallow((s) => {
@@ -424,7 +454,7 @@ still need some mechanism to tie signal lifecycle to component lifecycle.
 
 | Concern | Zustand | Signals | Winner |
 | --- | --- | --- | --- |
-| Bundle size | ~1 KB | ~3 KB | Zustand |
+| Bundle size | Small core; depends on imports | Signals core plus React integration | Measure per app |
 | Re-render granularity | Component | Value/DOM | Signals |
 | Learning curve | Low | Medium (Babel, auto-tracking) | Zustand |
 | Outside React | Excellent | Good | Zustand |
@@ -437,7 +467,8 @@ still need some mechanism to tie signal lifecycle to component lifecycle.
 | Ecosystem maturity | Battle-tested (5+ years) | Evolving | Zustand |
 | TC39 proposal status | Adapter possible | Stage 1 experimental | Uncertain |
 
-**Bottom line:** Zustand is the pragmatic choice today for most React apps — zero-config, tiny, works everywhere, and
-pairs well with TanStack Query. Signals offer fine-grained reactivity but may require Babel transforms or
-`useSignals()` and are still evolving in the React ecosystem. The TC39 proposal is Stage 1 as of January 2027, so do not
-plan around native signals yet.
+**Bottom line:** Choose Zustand for shared client state when you want a small API, explicit actions, middleware, and
+use outside React; pair it with TanStack Query for server state. Choose Signals for fine-grained updates when your app
+can adopt the library's React integration (`useSignals()` or the Babel transform) and the team is comfortable with
+auto-tracking. Many apps can use either. The TC39 proposal is Stage 1 as of January 2027, so do not plan around native
+signals yet.

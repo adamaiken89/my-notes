@@ -126,21 +126,6 @@ a module; a Context value is useful when a component tree needs a scoped or repl
   - expand technical and non-technical requirements before coding;
   - review generated work at both workflow and implementation levels.
 
-## Technology Stack
-
-- UI framework: React
-- State and data:
-  - React Hooks for local state
-  - Zustand for shared client state
-  - TanStack Query for server state
-- Localization: i18next
-- UI libraries: Ant Design, AG Grid
-- Testing: Jest, Testing Library
-- Bundler and dev server: Vite
-- Styling: CSS-in-JS (JSS), Sass, CSS Modules, modern CSS
-- Static analysis: TypeScript, ESLint, Prettier
-- Automation: Husky
-
 ## Architecture Concerns
 
 - Constraints: make the right way easier than adding ad hoc patterns.

@@ -3,7 +3,7 @@
 ## What is Zustand?
 
 Zustand (German for "state") is a small, fast, and scalable state management solution for React. It is a simplified
-version of redux
+version of Redux.
 
 ### Quick Example
 
@@ -31,8 +31,8 @@ function Counter() {
 }
 
 function Controls() {
-  const increasePopulation = useCountStore((state) => state.increment)
-  return <button onClick={increasePopulation}>one up</button>
+  const increment = useCountStore((state) => state.increment)
+  return <button onClick={() => increment(1)}>+1</button>
 }
 ```
 
@@ -90,16 +90,16 @@ const { count: safeCount, increment: safeIncrement } = useCountStore(
 )
 
 // ✅ Or use multiple atomic selectors:
-const count = useCountStore((state) => state.count)
-const increment = useCountStore((state) => state.increment)
+const selectedCount = useCountStore((state) => state.count)
+const selectedIncrement = useCountStore((state) => state.increment)
 
 // ❌ Bad: Subscribes to entire state, re-renders on any change
 const store = useCountStore()
 
 // ❌ Bad: Creates new object on every render, causes infinite updates
-const { count, increment } = useCountStore((state) => ({
+const { count: badCount, increment: badIncrement } = useCountStore((state) => ({
   count: state.count,
-  increment: state.increment
+  increment: state.increment,
 }))
 ```
 
@@ -166,10 +166,10 @@ const increment = () => useCountStore.getState().increment()
   changes every time
 - **Spurious effect re-runs** — if used in `useEffect`/`useCallback` dependencies, the effect fires on every render
 - **Unnecessary child work** — even without memo, any component receiving the function as a prop allocates and
-  garbage-collects the closure each frame
+  garbage-collects the closure each render
 
-selector form `useCountStore((s) => s.increment)` returns the **same function reference** that was defined in the store
-creator, so it's stable for the entire lifetime of the store (unless the store itself replaces the action).
+The selector form `useCountStore((s) => s.increment)` returns the **same function reference** that was defined in the
+store creator, so it's stable for the entire lifetime of the store (unless the store itself replaces the action).
 
 ### 3. Using Immer for Complex Updates
 
@@ -572,25 +572,26 @@ const { count, text } = useStore(
 
 ### 2. Stale Closures
 
-**Problem:** Actions capture old state values
+**Problem:** Capturing a state snapshot before an async boundary and writing it back later can overwrite newer updates.
 
 ```typescript
-// ❌ Bad: May use stale state
-const increment = () => {
+// ❌ Bad: captures count now and overwrites any updates made before the timeout runs
+const incrementLater = () => {
+  const currentCount = get().count
   setTimeout(() => {
-    set((state) => ({ count: state.count + 1 })) // state might be stale
+    set({ count: currentCount + 1 })
   }, 1000)
 }
 ```
 
-**Solution:** Use `get()` to read current state
+**Solution:** Use a functional updater so `set` reads the latest state when it runs. Use `get()` only when you need to
+read or branch on current state immediately.
 
 ```typescript
-// ✅ Good: Always gets current state
-const increment = () => {
+// ✅ Good: reads the latest count when the timeout runs
+const incrementLater = () => {
   setTimeout(() => {
-    const currentCount = get().count
-    set({ count: currentCount + 1 })
+    set((state) => ({ count: state.count + 1 }))
   }, 1000)
 }
 ```
@@ -700,6 +701,8 @@ export const useFilteredTodos = () => {
 }
 
 // Component.tsx
+import { useState } from 'react'
+
 function TodoApp() {
   const addTodo = useTodoStore((state) => state.addTodo)
   const setFilter = useTodoStore((state) => state.setFilter)
@@ -732,6 +735,59 @@ function TodoItem({ todo }: { todo: Todo }) {
     </div>
   )
 }
+
+function TodoList({ todos }: { todos: Todo[] }) {
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <li key={todo.id}>
+          <TodoItem todo={todo} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function TodoFilter({
+  filter,
+  onFilterChange,
+}: {
+  filter: 'all' | 'active' | 'completed'
+  onFilterChange: (filter: 'all' | 'active' | 'completed') => void
+}) {
+  return (
+    <div>
+      {(['all', 'active', 'completed'] as const).map((option) => (
+        <button
+          key={option}
+          onClick={() => onFilterChange(option)}
+          disabled={filter === option}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function TodoInput({ onAdd }: { onAdd: (text: string) => void }) {
+  const [text, setText] = useState('')
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const trimmed = text.trim()
+        if (!trimmed) return
+        onAdd(trimmed)
+        setText('')
+      }}
+    >
+      <input value={text} onChange={(event) => setText(event.target.value)} />
+      <button type="submit">Add</button>
+    </form>
+  )
+}
 ```
 
 ## Quick Reference
@@ -760,8 +816,8 @@ const increment = useStore((state) => state.increment)
 
 // Multiple values (use useShallow)
 import { useShallow } from 'zustand/react/shallow'
-const { count, text } = useStore(
-  useShallow((state) => ({ count: state.count, text: state.text }))
+const { count: selectedCount, increment: selectedIncrement } = useStore(
+  useShallow((state) => ({ count: state.count, increment: state.increment }))
 )
 ```
 

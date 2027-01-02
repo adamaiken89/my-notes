@@ -1,27 +1,26 @@
-# Introduction to Software Design, Object Oriented Programming, and Design Patterns
+# Software Design and OOP
 
 ## Background
 
-Software Design -> OOP -> Best Practices & Design Patterns
+Software design → OOP → best practices and design patterns.
 
-## Purpose of `software design`
+## Purpose of Software Design
 
--> A new requirement comes > change little / no change of system
--> The change of requirement is proportional to the amount of change of the system
--> Facilitate to add new codes instead of modifying the existing codes as much as possible
+Good software design keeps the amount of system change proportional to the size of the requirement: new requirements
+should require small changes, and existing code should be extended rather than modified where possible.
 
 ## OOP Definition (Human Terms)
 
-Debatable concept. Two mainstream schools — different emphasis, not contradictory.
+OOP is a debatable concept. Two mainstream perspectives differ in emphasis rather than being contradictory.
 
-### By 4 pillars
+### By 4 Pillars
 
 Emphasis: what objects **contain** (data + methods). Structure and reuse.
 
-- Encapsulation - bundle data + methods that operate on it; restrict direct state access from outside
-- Abstraction - hide implementation details; expose only essential interface (what, not how)
-- Inheritance - reuse existing functionality available without affecting existing business rules
-- Polymorphism - same interface, different behaviour; child class can replace parent without changing caller (enables
+- Encapsulation — bundle data + methods that operate on it; restrict direct state access from outside
+- Abstraction — hide implementation details; expose only essential interface (what, not how)
+- Inheritance — reuse existing functionality without affecting existing business rules
+- Polymorphism — same interface, different behaviour; child class can replace parent without changing caller (enables
   Level 2 contract reuse)
 
 ### By Interactions
@@ -36,32 +35,34 @@ Core OOP idea (Alan Kay): **messaging** between objects.
 
 Same message, different receivers → different behavior (polymorphism at its core).
 
-### My interpretation
+### My Interpretation
 
-1. Container (`class`) with `states` (private attributes) and `behaviours` (methods) that fetch/manipulate those states
+1. A container (`class`) with private `states` (attributes) and `behaviours` (methods) that fetch or manipulate those
+   states.
 
-2. `object` must define the necessary states that `class` has specified before using the business rules in the `class`
+2. An `object` must define the necessary states that its `class` specifies before using the business rules in the
+   class.
 
-3. Levels of Reuse (from concrete to abstract)
+3. Levels of reuse, from concrete to abstract:
 
    - **Level 0 (no reuse):** copy-paste. Highest duplication risk, no leverage.
 
    - **Level 1 — Implementation Reuse (business logic bound):**
-        Unit of reuse is concrete class. Reuse code + behavior together.
-        - Direct use: instantiate existing class as-is
-        - Composition: delegate to existing class as member
-        - Inheritance: extend class, override parts
-        Low design effort, low flexibility. Business logic baked in.
-        Relevant DPs: Adapter, Decorator, Composite.
+     The unit of reuse is a concrete class. Code and behavior are reused together.
+     - Direct use: instantiate the existing class as-is
+     - Composition: delegate to the existing class as a member
+     - Inheritance: extend the class, override parts
+     Low design effort, low flexibility; business logic is baked in.
+     Relevant patterns: Adapter, Decorator, Composite.
 
    - **Level 2 — Contract Reuse (workflow reuse, business logic free):**
-        Unit of reuse is interface / abstract class. Reuse structure and flow.
-        - Define contract: method signatures, input/output types, method count
-        - Implementations plug in with different business logic
-        - Caller depends on contract, not concrete impl
-        Higher design effort, high flexibility. Runtime polymorphic.
-        Enables Dependency Inversion, Open-Closed Principle.
-        Relevant DPs: Strategy, Template Method, Observer, Command.
+     The unit of reuse is an interface or abstract class. Structure and flow are reused.
+     - Define contract: method signatures, input/output types, method count
+     - Implementations plug in different business logic
+     - Caller depends on the contract, not the concrete implementation
+     Higher design effort, high flexibility; runtime polymorphic.
+     Enables Dependency Inversion and the Open-Closed Principle.
+     Relevant patterns: Strategy, Template Method, Observer, Command.
 
    | Axis             | Level 1                  | Level 2                          |
    | ---------------- | ------------------------ | -------------------------------- |
@@ -73,30 +74,23 @@ Same message, different receivers → different behavior (polymorphism at its co
    | Design effort    | Low — instant reuse      | Higher — upfront contract design |
    | Reduces          | Code volume (write less) | Coupling (change less)           |
 
-4. Contracts
-   - If business rules share same flow, static checking enforces consistent contract:
-     input/output parameter types, method count and names
-   - Compiler-enforced compliance (supports Level 2)
+4. Contracts: if business rules share the same flow, static checking can enforce a consistent contract — input/output
+   parameter types, method count and names. This compiler-enforced compliance supports Level 2.
 
-## Technical terms
+## SOLID and Comparisons
 
-Five Principles of Good OOP (SOLID)
+### Five Principles of Good OOP (SOLID)
 
-- Single-responsibility Principle
-- Open-closed Principle
+- Single Responsibility Principle
+- Open-Closed Principle
 - Liskov Substitution Principle
 - Interface Segregation Principle
 - Dependency Inversion Principle
 
-### Principle 0 on OOP
+### Two Working Principles
 
-- manage complexity
-  - reduce unnecessary dependencies
-  - separate infrastructure code from domain code
-
-### Principle 1 on OOP
-
-- reuse business rules - write less by reuse more
+- **Manage complexity**: reduce unnecessary dependencies; separate infrastructure code from domain code.
+- **Reuse business rules**: write less by reusing more.
 
 ### OOP vs FP: Key Differences
 
@@ -108,8 +102,6 @@ Five Principles of Good OOP (SOLID)
 | Abstraction cost  | High upfront (class/contract design), low per change                       | Low upfront, repeats via composition         |
 | Naming convention | Methods named by *usage/role* (what caller needs)                          | Functions named by *behavior* (what it does) |
 | When to choose    | Change concentrated in specific areas                                      | Change evenly distributed across system      |
-
-## Design Patterns
 
 ## Reference
 

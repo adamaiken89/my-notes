@@ -13,12 +13,9 @@ Personal knowledge base and learning notes.
 - [[prompt-context-engineering|提示詞／上下文工程 — 5P 與上下文維護]]
 - [[prompt-engineering|Prompt Engineering Skill — Idea Note]]
 
-## Software Design and Languages
+## Software Design
 
 - [[software-design-oop-design-patterns|Software Design, OOP, and Design Patterns]]
-- [[functional-java|Functional Java]]
-- [[graphql|GraphQL]]
-- [[css|Modern CSS]]
 
 ## Frontend and State
 
@@ -26,7 +23,6 @@ Personal knowledge base and learning notes.
 - [[zustand|Zustand - Guide]]
 - [[zustand-vs-signals|Zustand vs Signals]]
 
-## Cloud and Tools
+## Cloud
 
 - [[aws-cloud-practitioner|AWS Cloud Practitioner]]
-- [[intelliJ-idea|IntelliJ Idea]]
