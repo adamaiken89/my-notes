@@ -109,8 +109,6 @@ Five Principles of Good OOP (SOLID)
 | Naming convention | Methods named by *usage/role* (what caller needs)                          | Functions named by *behavior* (what it does) |
 | When to choose    | Change concentrated in specific areas                                      | Change evenly distributed across system      |
 
-See [Java Guidelines](./java-guidelines.md) for Java-specific method conventions.
-
 ## Design Patterns
 
 ## Reference

@@ -1,4 +1,4 @@
-# Notes 2025
+# Learning Notes
 
 Personal knowledge base, published with [Quartz](https://quartz.jzhao.xyz/) on Cloudflare Workers.
 

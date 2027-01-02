@@ -1,226 +1,175 @@
 # Frontend Architecture
 
-## Thinking
+Working notes on React state, component boundaries, and frontend system design.
 
-useState
+## React State and Hooks
 
-- expose the state to be updated by external work  (setState)
-- want to work with reactive chain action
-  - business logic depends on the state (static reference)
+### `useState`
 
-useReducer
+- Owns state inside a component.
+- Exposes a setter so external events can update the state.
+- Can drive derived values and reactive chains; keep derived values computed where possible.
 
-- state with multiple related action
-- work amazingly with action & state discriminated union
+### `useReducer`
 
-useEffect
+- Good when several related actions update the same state.
+- Pairs well with discriminated unions for actions and state transitions.
 
-- browser component
+### `useEffect`
 
-useLayoutEffect
+- Synchronizes a component with external systems: network, subscriptions, browser APIs.
+- Not a general data-flow tool; derived values usually belong in render.
+- Often replaced by event handlers, query libraries, or store subscriptions.
 
-- position of component in the DOM to be avoid visual glitch
+### `useLayoutEffect`
 
-useRef
+- Runs after DOM mutation but before the browser paints.
+- Use for measurements or layout adjustments needed to avoid visual glitches.
 
-- reference to the DOM element
-- state store without re-rendering
-- use equal operator to assign value because it is mutable
+### `useRef`
 
-## React
+- Stores a mutable value without triggering re-renders.
+- Can reference a DOM element or hold an imperative handle.
+- Mutate `.current`; assignment replaces the stored value.
 
-- very opinionated
+## Component Composition
 
-not all the hooks are necessary to use
+### Sharing state
 
-- useEffect is often a bad idea to most people
-- there are quite a few hooks overlapping the use with tanstack query and zustand
+- Local state update -> owner component and its descendants re-render.
+- Share state upward with lifted state, or expose an imperative handle with `useRef` and `useImperativeHandle`.
+- Share state downward with props for one or a few layers.
+- Deep prop drilling is a signal to consider composition, Context, or a store.
+- Server state and client state are different problems:
+  - TanStack Query for remote server cache.
+  - Zustand for shared client state.
+  - React Hooks for component-local state.
+- Zustand selectors avoid subscribing a component to the whole store.
+- Context is useful for low-frequency values (theme, locale, session) and scoped providers.
+- Context can be nested and overridden; global stores are shared singletons.
 
-- uncontrolled inputs vs controlled inputs
+### `children`
 
-bulk data submission & data validation
+```tsx
+import type { ReactNode } from 'react'
 
-- creating modal that can trigger everywhere
+function Parent({ children }: { children: ReactNode }) {
+  return <section>{children}</section>
+}
 
-- preferences with explanation why prefer some tools over others
-- esp. tools of tanstack query & zustand over some existing React Hooks
+// Usage
+<Parent>
+  <Child />
+</Parent>
+```
 
- zombie child problem, React concurrency, and context loss
+### Context example
 
-interdependent states aggregated actions across states in different stores
+```tsx
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react'
 
-## LLM Assisted Engineering
+type CountContextValue = {
+  count: number
+  setCount: Dispatch<SetStateAction<number>>
+}
+
+const CountContext = createContext<CountContextValue | null>(null)
+
+function CountProvider({ children }: { children: ReactNode }) {
+  const [count, setCount] = useState(0)
+  const value = useMemo(() => ({ count, setCount }), [count])
+
+  return (
+    <CountContext.Provider value={value}>
+      {children}
+    </CountContext.Provider>
+  )
+}
+
+function ChildComponent() {
+  const context = useContext(CountContext)
+  if (!context) {
+    throw new Error('ChildComponent must be used within CountProvider')
+  }
+
+  return <span>{context.count}</span>
+}
+```
+
+Context is a dependency-injection mechanism, not automatically a state manager. A global service or logger can live in
+a module; a Context value is useful when a component tree needs a scoped or replaceable implementation.
+
+### Controlled vs uncontrolled inputs
+
+- Controlled inputs: React state is the source of truth; useful for validation and cross-field behavior.
+- Uncontrolled inputs: the DOM owns the value; read it with a ref or form submission.
+- For bulk submission and validation, choose one model deliberately instead of mixing both.
+
+## Frontend Engineering Challenges
+
+- Uncontrolled runtime environment: browsers, devices, network conditions, and extensions vary.
+- Non-engineering requirements matter: visual design, UX, copy, accessibility, and stakeholder taste.
+- Fast-moving ecosystem: CRA -> Vite, React/Vue/Angular, hooks/Redux/Zustand, changing testing tools.
+- Frontend code is event-driven and integrated with server interfaces, so end-to-end verification is hard.
+- Automated tests often cover less of the UI than backend tests and are slower than unit tests.
+- Much frontend advice is shallow or tool-specific; good architecture discussion is harder to find.
+- AI-assisted development shifts effort toward workflow definition, requirements, and review:
+  - define the system flow first;
+  - expand technical and non-technical requirements before coding;
+  - review generated work at both workflow and implementation levels.
+
+## Technology Stack
+
+- UI framework: React
+- State and data:
+  - React Hooks for local state
+  - Zustand for shared client state
+  - TanStack Query for server state
+- Localization: i18next
+- UI libraries: Ant Design, AG Grid
+- Testing: Jest, Testing Library
+- Bundler and dev server: Vite
+- Styling: CSS-in-JS (JSS), Sass, CSS Modules, modern CSS
+- Static analysis: TypeScript, ESLint, Prettier
+- Automation: Husky
+
+## Architecture Concerns
+
+- Constraints: make the right way easier than adding ad hoc patterns.
+- State boundaries: decide what is component state, shared client state, or remote server cache.
+- Domain boundaries: group by feature/domain; separate business rules from UI rendering.
+- Props and hooks: define what belongs in a component and what belongs in a custom hook.
+- Testing strategy: business-logic tests, component tests, and end-to-end flows.
+- Maintainability: keep feature code local; avoid unnecessary global abstractions.
+- UI component boundaries: keep components readable and focused on rendering and interaction.
+
+## Working Rules
+
+- Keep components reasonably small and easy to scan; split rendering helpers or hooks when a component becomes hard
+  to follow.
+- Prefer explicit data flow over hidden global coupling.
+- Keep server state in a query cache; do not mirror it into a global store without a clear reason.
+- Use store selectors narrowly to avoid over-subscription.
+- Prefer composition over deep prop drilling.
+- Use controlled inputs when validation or cross-field logic depends on the value.
+- Model interdependent state transitions explicitly with a reducer or store actions.
+
+## LLM-Assisted Engineering
 
 - Use a blueprint-first structure: define types/contracts and a high-level component flow before implementation details.
 - Keep sub-rendering helpers and custom hooks after the main component when practical to preserve top-down readability.
+- Ask for the component contract and failure modes before asking for the full implementation.
+- Review generated UI against the state model, accessibility, loading, empty, and error states.
 
-## Knowledge
-
-Special properties children
-
-```tsx
-<parent>
-  <children />
-</parent>
-
-// OR
-
-<parent children={<children />} />
-
-export const parent = ({ children }) => ...
-```
-
-## react internal queue to handle dispatch
-
-dispatchSetState
-
-- nested vs normal props
-
-local states -> state update -> components and its child components re-render
-
--> share states upwards => (useRef & useImperativeHandle)
-
--> share state downwards => one layer (pass by props)
-=> a lot of layers (props drilling?)
-
-```typescript
-const CountContext = createContext([
-    count: 0,
-    setCount: () => {},
-])
-
-const ParenComponent = () => {
-  const [count, setCount] = useState(1)
-
-  return (<CountContext value={[count, setCount]}>
-
-    <ChildComponent />
-    <StaticComponent>
-  </CountContext>)
-}
-
-//
-
-export const ChildComponent = () => {
-  const [count, setCount] = useContext(CountContext)
-
-  return (<span>{count}</span>)
-}
-
-// no good, but consider using function call like logger or global service with Context
-```
-
-Context vs Zustand Store
-
-Context can be overridden by nesting
-
-## Opinions
-
-### Keep the content of component exposed reasonably concise
-
-- Keep functional components reasonably small (for example, around 40 LOC when practical).
-- Consider sub-rendering and refactoring when rendering logic becomes hard to scan.
-- goal is clarity: you should always understand what a component renders and why.
-
-## Features
-
-- UI Component Framework
-  - React
-
-- State Management
-  - React Hooks
-  - Zustand
-  - Tanstack Query
-
-- Localization
-  - i18next
-
-- UI Component Library
-  - Ant-design
-  - AG-Grid
-
-- Testing Library
-  - Jest
-  - Testing-library
-
-- Bundler & Dev Server
-  - vite
-
-- Styles
-  - JSS-in-CSS
-  - SaSS
-  - CSS modules
-  - CSS4
-
-- Static analyzer
-  - Typescript
-  - eslint
-  - prettier
-
-- Development Automation
-  - Husky
-
-## Approaches
-
-- Features
-
-- Maintainability
-  - State Management
-    - Application States
-    - Component States
-    - Remote Server Cache
-  - Domain Management
-  - Domain Separation & Arrangement
-
-- Testing
-  - Business Logic Focus
-  - Component Focus
-  - Business Focus
-
-## Architecture
-
-- Applications
-  - introduces constraints when adding new things
-  - props & states in components
-  - when to use hooks
-  - what should be in a single hook
-
-## Preface
-
-There are very little information about frontend architecture
-
-Engineers focus on server side persistent layer to build than frontend, while user first impression is frontend workflow
-
-- good user experience
-- clean UI
-- clear instruction
-- fast response
-
-Another extreme, building frontend is painful, code quality is poor, modern frontend codebase is event-driven.
-It requires need better, smarter and more efficient tool to verify the work
-The automated tests are still not common to cover most requirements. And they are slow compared to backend work
-
-## The Challenge of Frontend Engineering
-
-- Un-controlled environment
-  - Heavily depends on browsers
-- More prone on non-engineering requirements
-  - UI artists
-- Fast iterations on frontend environments
-  - e.g. create-react-app -> vite
-  - e.g. react vs vue vs angular
-  - hooks vs redux vs mobx vs zustand
-
-- unhealthy loop because of less good material and discussion -> less good engineers and materials
-
-- Integrated nature by server interfaces and technology provided
-
-- Faster AI revolution leads to AI-assisted programming style
-  - define the system workflow
-  - expand the technical and non technical requirement in a logical level
-  - `vibe coding` / or review the AI generated work (workflow / implementation)
-
-## Reference
+## References
 
 <https://github.com/enaqx/awesome-react>
 

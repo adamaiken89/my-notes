@@ -1,955 +1,320 @@
 # AWS Cloud Practitioner
 
-## Account
+Study notes for AWS Cloud Practitioner: cloud concepts, core services, security, pricing, and architecture.
 
-### Free vs Paid
-
-- Both require credit card input
-- Free (6-month) - $200 credits
-- Paid (deducts usage immediately)
-
-## Cloud Resources Overview
-
-- **Server**: CPU (Processing), RAM (Store Stuff)
-  - Elastic Cloud Compute (EC2)
-
-- **Storage**: Data (Store permanently)
-  - Elastic Block Storage (EBS)
-
-- **Database** (More structured)
-  - Amazon RDS - Relational Database Service
-
-- **Network**: Cables, Routers, Switches (Get access)
-  - ELB, Route 53
+> Scope note: AWS prices, free-tier offers, service names, and certification details change. Verify time-sensitive
+> facts against current AWS documentation and the official exam guide. Last reviewed: 2027-01-02.
 
 ## Cloud Computing Fundamentals
 
-### NIST Characteristics
-
-- **Resource Pooling** - shared resources
-- **On-demand self service**
-- **Measured Service**
-- **Rapid Elasticity**
-- **Broad network access**
-
-### Deployment Models
-
-- **Private Cloud**: Single cloud - private organization / security
-- **Public Cloud**: Azure / Google Cloud / AWS (shared hardware resource)
-- **Hybrid Cloud**: In between
-
-### Advantages
-
-- CAPEX to OPEX
-- Economies of scale
-- Stop guessing capacity at first
-- Increase speed and agility
-- Stop spending money running and maintaining data center
-- Go global in minutes
-
-## Types of Cloud Computing
-
-- **IaaS** (Infrastructure as a Service): Rent the hardware - EC2
-- **PaaS** (Platform as a Service): Control hardware through UI - Elastic Beanstalk
-- **SaaS** (Software as a Service): Client application - Rekognition, Gmail, Dropbox
-
-## Pricing
-
-- **Compute** -> running time
-- **Storage** -> stored
-- **Network** -> leave the cloud (same AZ)
-
-## AWS Architecture
-
-**Hierarchy:**
-
-- **Regions** (eu-west-3) - usually 3, 3~6 zones
-- **Availability Zones** (1 or more DCs) - eu-west-3a
-- **Data Centers**
-
-**Edge Locations / Points of Presence** - CDN cache / S3
-
-### Choose a Region
-
-- **Compliance** - govt
-- **Proximity** - client distance
-- **Available services** - you need
-- **Pricing** - cheaper?
-
-### Global Services
-
-- IAM (Identify and Access Management)
-- Route 53 (DNS Service)
-- CloudFront (CDN Cloud Delivery Network)
-- WAF (Web Application Firewall)
-
-### Region-Scoped Services
-
-- EC2
-- Beanstalk
-- Lambda
-- Rekognition
-
-## Shared Responsibility Model
-
-**AWS**: Security of the Cloud, something you can't configure
-**Customer**: Security in the Cloud, your configuration
-
-### Acceptable Use Policy
-
-> Illegal, no misuse, no spamming
-
-## IAM (Identity and Access Management)
-
-**Root Account** - create users & groups
-
-**Group Structure:**
-
-- No groups of groups
-- Only groups of users
-- Users can be not in any groups, or multiple groups
-
-**JSON Policies:**
-
-```json
-{
-  "Version": "2025-01-01",
-  "Id": "ID", // Optional
-  "Statement": [{
-    "Sid": "SID", // Optional
-    "Effect": "Allow", // Deny
-    "Principals": {
-      "AWS": ["aaaaaa"]
-    },
-    "Action": [
-      "elasticloadbalancing:Describe"
-    ], // or "*"
-    "Resource": "*" // *
-  }]
-}
-```
-
-### Access Methods
-
-#### Sign in
-
-- With account alias
-- Root account does not have IAM id on the top right menu
-- Multi-session support - impersonation
-
-#### Management Console
-
-- CloudShell
-- CLI - access key
-- SDK - access key
-
-#### AWS Configure
-
-```bash
-aws configure
-Access Key ID
-Key
-Region
-```
-
-#### Roles
-
-- Temporary access
-
-## Databases
-
-### SQL Databases
-
-**RDS:**
-
-- No SSH
-- Read Replica / Multi-AZ
-
-**Aurora:**
-
-- From AWS - claim better (more expensive than RDS but claim efficient)
-- Cloud-native
-- Aurora Serverless (alternative) - with proxy fleet
-
-### NoSQL Database
-
-**DynamoDB:**
-
-- NoSQL
-- Serverless
-- Partition Key / Sort Key (optional)
-- Column data (schemaless attributes)
-- DynamoDB Accelerator - DAX (Cache)
-- Global Tables - low latency for multiple regions
-- Active-Active replication
-
-### Data Warehousing
-
-**Redshift:**
-
-- PG for OLAP
-- Columnar DB
-- Massively Parallel Processing (MPP)
-- SQL
-- BI tool integration
-- Redshift Serverless
-
-**EMR (Elastic Map Reduce):**
-
-- Hadoop
-- Auto-scaling with spot instance
-
-### Other Data Services
-
-- **Athena** - search S3 with SQL
-- **QuickSight** - Serverless dashboard
-- **DocumentDB** - Document database (MongoDB compatible)
-- **Neptune** - graph db
-- **Timestream** - time-series db
-- **Management Blockchain** - blockchain
-  - Hyperledge fabric & ETH
-- **Glue** - serverless ETL, Glue data catalogue
-- **DMS** - Database Migration Service - migrate database (online)
-  - Homogeneous / heterogeneous -> same db vendor / not
-
-### Caching
-
-**ElastiCache** - Redis / Memcached
-
-- Reduce DB load
-
-## Containers
-
-**ECS - Fargate - ECR:**
-
-- ECS (Need EC2)
-- Fargate (no need)
-
-**EKS:**
-
-- Horizontal scaling on pool instance
-
-**Lambda Container Image:**
-
-- ECS / Fargate - customise image
-
-## Serverless
-
-**AWS Lambda** - Serverless Function as a Service
-
-### API Gateway
-
-- Connect to AWS services and trigger Lambda functions
-
-**AWS Batch (Container):**
-
-- ECS / spot instance (EBS) - Managed service
-- Alternative to Lambda for batch processing workloads
-
-**LightSail** - simplified cloud computing for users with minimal cloud knowledge
-
-## Infrastructure as Code
-
-**AWS CloudFormation** - IaC
-
-**CDK** - programming language way to create infra
-
-**Beanstalk** - PaaS
-
-## Web Architecture
-
-**Web App 3-tier:**
-
-```text
-ELB -> ASG (EC2) -> RDS / ElastiCache
-```
-
-## CI/CD
-
-- **CodeDeploy** - Continuous deployment
-- **CodeCommit** - Git-based version control (no longer available)
-- **CodeBuild** - Continuous integration
-- **CodePipeline** - Link steps in CI/CD workflows
-- **Code Artifact** - Software package repository
-
-## Management
-
-**Systems Manager (SSM):**
-
-- Manage EC2 & On-Premise
-- Patching services & run commands & store configurations
-- **SSM Session Manager** -> Secure Shell to instance
-- **SSM Parameter Store** -> Store configurations
-
-**Budgets** - spend too much money / too little money - alerts
-
-## EC2
-
-**Instance Configuration:**
-
-- CPU / Memory
-- Storage
-- Security Group
-- Network card
-- Bootstrap script
-
-**Instance Type Family:**
-
-- Compute / memory / general purpose / networking / storage
-- Example: M5.x2large
-  - M = instance class
-  - 5 = generation
-  - 2xlarge = size
-
-**Security Group:**
-
-- In & out
-- Allow only IP or another security group
-- SSH access for one security group
-- Blocked all inbound by default
-- Allow all outbound by default
-
-**SSH Access:**
-
-- Mac / Linux / Windows 10
-- PuTTY - all Windows versions
-- Session Manager - all platforms
-
-### Pricing Models
-
-- **On-demand**
-- **Reserved:** 1 or 3 years / flexible instance type, upfront (all / partial / no)
-- **Convertible**
-- **Sellable / buyable** in market place
-- **Saving:** 1 or 3 years
-
-**Spot instance** - for cost savings
-**Dedicated hosts** - servers
-**Dedicated instances**
-**Capacity reservations**
-
-## Storage
-
-### EBS (Elastic Block Storage)
-
-**Characteristics:**
-
-- Network drive
-- Bounded to AZ
-- Can mount to only one EC2 while EC2 can have several EBSs
-
-**EBS Snapshot:**
-
-- Backup
-- Archive - slow restore 24 to 72 hours
-- Recycle bin
-
-### AMI (Amazon Machine Image)
-
-**Types:**
-
-- Vendor / customised / amazon
-- Specific region
-
-### Image Builder
-
-### EC2 Instance Store
-
-Local temporary storage
-
-### EFS (Elastic File System)
-
-- 100s x EC2
-- Linux and AZ
-
-### FSx
-
-- Support windows
-
-## Key Concepts
-
-**HA** - High Availability
-**Scalability** - handle more load
-**Elasticity** - adjust capacity
-
-## VPC (Virtual Private Cloud)
-
-**Components:**
-
-- VPC
-- Subnet
-- Internet Gateway
-- NAT Gateways
-
-**Security & Monitoring:**
-
-- Security Groups
-- NACL (Network Access Control List)
-- VPC Flow Logs
-- VPC Peering, VPC Endpoints
-- Site to Site VPN, Direct Connect
-- Transit Gateway
-
-### IP Addresses
-
-**IPv4:**
-
-- Public IPv4 - internet use
-- Private IPv4 - private networks
-- Elastic IP -> for public IPv4, to EC2
-
-**IPv6:**
-
-- All public and free
-
-### VPC Architecture
-
-**VPC** - Virtual Private Cloud
-
-- Private network to deploy your resources (regional)
-- Subnets (AZ)
-
-**Subnet Types:**
-
-- Public subnet <-> access from internet
-- Private subnet <-> no access from internet
-
-### Connectivity
-
-**Internet Gateway** <-> public subnet (route)
-
-**NAT:**
-
-- NAT Gateways (AWS) <-> private subnet to internet
-- NAT instance (self) <-> private subnet to internet
-
-### Security
-
-**NACL:**
-
-- Subnet firewall
-- Stateless
-- IP Address for allow & deny
-
-**Security Groups:**
-
-- Instance firewall
-- Stateful
-- Allow out by default
-- IP Address or Security Group for allow
-
-**VPC Flow Logs:**
-
-- VPC Flow Logs
-- Subnet Flow Logs
-- Elastic Network Interface Flow Logs
-
-### Inter-VPC Connectivity
-
-**VPC Peering:**
-
-- Connect TWO VPCs
-- Treat as the same network
-- Not transitive (must be established for each VPC)
-- `A <-> B & B <-> C DOES NOT imply A <-> C`
-
-**VPC Endpoints:**
-
-- Connect to AWS Services through a private network
-- VPC Endpoint Gateway: S3 & DynamoDB
-- VPC Endpoint Interface: Most Services
-
-**AWS Private Link:**
-
-- Scale & More Secure VPC Peering
-
-### Hybrid Cloud Connectivity
-
-**Site-to-Site VPN & Direct Connect:**
-
-- S2S VPN -> encrypted & goes over public internet & bandwidth
-- Customer Gateway (On Prem) & Virtual Private Gateway (AWS subnet)
-- DX -> physical connection & private & private network & expensive & at least a month to establish
-
-**Client VPN:**
-
-- Computer to (OpenVPN) private network and on premises
-- To EC2 with private IP
-- Public Network
-
-**Transit Gateway:**
-
-- Share thousands network
-
-## AWS Organization
-
-**Benefits:**
-
-- Consolidated billing single payment
-- Pricing benefit from aggregated usage
-- Share reserved instances
-
-**Governance:**
-
-- Restrict account using service control policies
-
-**Multi account vs one acct with VPC:**
-
-- Tag resources
-
-**Control Tower:**
-
-- On AWS organisation
-- Set up env on AWS
-
-**AWS Resource Access Manager:**
-
-- Share resources across accounts
-
-**Service catalogue** - Pre-approved IT services catalog
-
-### Compute Optimize
-
-- EC2
-- Lambda
-- EBS
-- ASG
-
-## Billing & Cost Management
-
-**Pricing Calculator** - cost estimate before starting
-
-**Billing dashboard:**
-
-Cost Allocation Tags:
-
-- AWS-generated tags (start with "aws:")
-- User-defined tags (start with "user:")
-
-Reports:
-
-- Cost and Usage Reports - comprehensive detailed reports
-- Cost Explorer - high-level visual reports
-
-Billing metrics on US-EAST-1
-
-**Budgets** - set spending thresholds and alerts
-
-## S3 (Simple Storage Service)
-
-**Basics:**
-
-- Unique name on AWS
-- Object based & key
-
-**Limits:**
-
-- Max is 5TB
-- \> 5GB, need to use multi-part upload
-
-### Access Control
-
-**Types:**
-
-- User-based - IAM
-- Resource Based - Bucket Policies
-- Object Access Control List
-- Bucket Access Control List
-
-**Bucket Policy Example:**
+### NIST characteristics
+
+- On-demand self-service
+- Broad network access
+- Resource pooling
+- Rapid elasticity
+- Measured service
+
+### Deployment models
+
+- **Private cloud**: dedicated to one organization.
+- **Public cloud**: shared provider infrastructure (AWS, Azure, Google Cloud).
+- **Hybrid cloud**: connected combination of private and public environments.
+
+### Service models
+
+- **IaaS**: rent infrastructure such as compute, storage, and networking (for example EC2).
+- **PaaS**: manage applications without managing the underlying platform (for example Elastic Beanstalk).
+- **SaaS**: consume a finished application (for example Gmail).
+
+### Business benefits
+
+- Trade upfront capital expense (CAPEX) for variable operating expense (OPEX).
+- Benefit from economies of scale.
+- Stop guessing capacity; scale with demand.
+- Increase speed and agility.
+- Go global quickly.
+- Focus on applications instead of data-center operations.
+
+### Shared responsibility model
+
+- **AWS is responsible for security _of_ the cloud**: physical facilities, hardware, managed infrastructure, and the
+  services AWS operates.
+- **The customer is responsible for security _in_ the cloud**: data, identities and permissions, configuration,
+  patching of guest systems, and encryption choices.
+- Some areas are shared, such as awareness and training, configuration management, and patch management depending on the
+  service model.
+
+## Global Infrastructure
+
+- **Region**: geographic area containing multiple Availability Zones.
+- **Availability Zone (AZ)**: isolated group of data centers within a Region.
+- **Edge location / point of presence**: used by services such as CloudFront and Route 53.
+- **Local Zone**: extension of a Region closer to users.
+- **Wavelength**: infrastructure at the edge of telecom 5G networks.
+- **Outposts**: AWS hardware in a customer facility for hybrid workloads.
+
+Choose a Region based on compliance, latency to users, available services, and cost.
+
+Global services include IAM, Route 53, CloudFront, and WAF. Region-scoped examples include EC2, VPC, RDS, and DynamoDB.
+
+## IAM and Identity
+
+- **Root user**: complete account access; use only for tasks that require it, enable MFA, and avoid daily use.
+- **IAM user**: long-term identity for a person or workload; can have console passwords or access keys.
+- **IAM group**: collection of users; groups cannot contain other groups.
+- **IAM role**: identity with temporary credentials; preferred for AWS services, cross-account access, and federated
+  users.
+- **Policy**: JSON document defining allowed or denied actions on resources.
+- **Least privilege**: grant only the permissions required.
+- **STS**: issues temporary credentials.
+- **IAM Identity Center**: single sign-on and workforce access across AWS accounts and applications.
+- **Cognito**: authentication and identity management for application users.
+
+Example identity-based policy:
 
 ```json
 {
   "Version": "2012-10-17",
-  "Statement": [{
-    "Sid": "PublicRead",
-    "Effect": "Allow",
-    "Principal": "*",
-    "Action": ["s3:GetObject"],
-    "Resource": ["arn:aws:s3:::example-bucket/*"]
-  }]
+  "Statement": [
+    {
+      "Sid": "AllowDescribeLoadBalancers",
+      "Effect": "Allow",
+      "Action": ["elasticloadbalancing:Describe*"],
+      "Resource": "*"
+    }
+  ]
 }
 ```
 
-### Versioning & Replication
-
-**Versioning:**
-
-- Bucket level versioning - unintended deletes - rollback
-
-**Replication:**
-
-- CRR - Cross Region Replication
-- SRR - Same Region Replication
-
-### Storage Classes
-
-- Standard - General Purpose
-- Standard Infrequent Access
-- One Zone Infrequent Access
-- Glacier Instant Retrieval
-- Glacier Flexible Retrieval
-- Intelligent Tiering
-- S3 Express One Zone
-
-### Encryption
-
-- Server Side Encryption (default)
-- Client Side Encryption (SDK)
-
-### Storage Gateway
-
-**AWS Snowball** - Migration S3
-
-**Hybrid Storage with Storage Gateway:**
-
-- Block - EBS / Instance Store
-- File - EFS
-- Object - S3 / Glacier
-
-**Types:**
-
-- File Gateway
-- Volume Gateway
-- Tape Gateway
-
-## Content Delivery & Networking
-
-### Route 53
-
-DNS Service
-
-`A Record` -> hostname to IP
-
-**Routing Policies:**
-
-- Simple Routing Policy
-- Latency Routing Policy
-- Failover Routing Policy
-- Weighted Routing Policy
-
-### CloudFront
-
-**CDN:**
-
-- Cache content to improve READ performance at the EDGE
-- Prevent DDoS with WAF and Shield
-
-**Origin Types:**
-
-- **S3 Bucket** - Secure by Origin Access Control
-- **VPC Origin** - In VPC private subnets (ALB / NLB / EC2)
-- **Custom Origin (HTTP)** - S3 Website, any public HTTP backend
-
-### S3 Transfer Acceleration
-
-- For upload / download
-- Upload to Edge Location uses AWS's internal network to reach the target region
-
-### AWS Global Accelerator
-
-**AWS Global Accelerator:**
-
-- Available & Performance by routing to Edge location
-
-**VS CloudFront:**
-
-- Both use Edge Locations
-- Support DDoS protection with Shield
-
-**CloudFront:**
-
-- Served at the edge
-- Cacheable content
-
-**Global Accelerator:**
-
-- No caching & proxying only
-- Improve TCP or UDP
-
-### AWS Outposts
-
-- Hybrid cloud -> physical security from AWS
-- Server racks
-
-**Supports:**
-
-- EC2
-- EBS
-- S3
-- EKS
-- ECS
-- RDS
-- EMR
-
-### Wavelength
-
-- Edge of the 5G network
-- Carrier Gateway
-- Low-latency
-- wavelength zone from Available Zone
-
-**Local Zones:**
-
-- Extension of an Region
-- With VPC
-
-## Cloud Integration
-
-**Services:**
-
-- **SQS** - queue
-- **SNS** - pub-sub
-- **Kinesis** - data streams (big stream)
-- **Amazon MQ** - Message Broker
-
-## Security & Protection
-
-**Shared Responsibility:**
-
-- AWS - Security of the Cloud
-- Customer - Security in the Cloud
-
-**Shared:**
-
-- Patch Management / Configuration Management / Awareness and Training
-- WAF & Shield
-
-### DDoS Protection
-
-**Shield:**
-
-- Protect from DDoS
-- Shield Standard - provides
-- Shield Advanced
-
-**AWS WAF:**
-
-- Filter specific requests based on rules
-
-**CloudFront & Route 53:**
-
-- Protect using global edge network
-
-### Firewall
-
-**WAF - Layer 7:**
-
-- ALB, API gateway, CloudFront
-
-**Define Web ACL rules for:**
-
-- IP
-- SQL inject, XSS
-- Country block
-- Rate based block
-
-**AWS Network Firewall:**
-
-- Layer 3 to 7
-- VPC to VPC
-- Outbound to internet
-- Inbound from internet
-- To / from Direct Connect / Site-to-Site VPN
-
-**AWS Firewall Manager:**
-
-- Manage security rules in Organisation
-
-### Penetration Testing
-
-- Without prior approval
-- < 8 services
-
-**Services:**
-
-- EC2, ELB, NAT Gateway
-- RDS
-- CloudFront
-- Aurora
-- API Gateways
-- Lambda / Lambda Edge functions
-- Lightsail
-- Beanstalk
-
-## Encryption & Key Management
-
-**Data at rest vs Data at transit:**
-
-- At rest <- store
-- Transit
-
-### CloudHSM
-
-- Encryption hardware
-- Dedicated hardware
-
-### KMS (Key Management Service)
-
-- Manage the key for us
-
-**Opt-in:**
-
-- EBS
-- S3
-- Redshift
-- RDS
-- EFS
-
-**Automatically:**
-
-- CloudTrail Logs
-- S3 Glacier
-- Storage Gateway
-
-**KMS Keys:**
-
-- Customer managed key
-- AWS Managed key
-- AWS Owned Key
-- CloudHSM Keys
-
-### AWS Certificate Manager (ACM)
-
-- Manages SSL/TLS Certificates
-
-### Secrets Manager
-
-- Store and manage secrets securely
-- Force rotation of credentials
-- Automate secret generation
-- Primarily designed for RDS database credentials
-
-## Compliance & Monitoring
-
-**Artifacts:**
-
-- Compliance documentation and reports from AWS
-
-### GuardDuty
-
-- For AWS Account
-- Intelligent threat discovery with Machine Learning
-
-### Amazon Inspector
-
-- Security Assessment
-- EC2
-- Container Image security, package vulnerabilities CVE
-
-### AWS Config
-
-- Trace configuration change
-
-### Amazon Macie
-
-- S3 security, PII
-
-## Machine Learning
-
-### AI Services
-
-- **Rekognition** - image and video analysis with machine learning
-- **Transcribe** - speech to text
-- **Polly** - text to speech
-- **Translate** - text translation between languages
-- **Lex & Connect** - AI-powered chatbots
-- **Comprehend** - serverless NLP for text analysis and summary
-- **SageMaker** - build and deploy machine learning models
-- **Kendra** - intelligent document search with ML
-- **Personalize** - build real-time recommendation systems
-- **Textract** - extract text and handwriting from documents
-
-## Security & Identity Services
-
-**AWS STS** - Security Token Service
-
-- Creates temporary credentials
-
-**Cognito** - Single sign-on for application users
-
-**Directory Service** - Managed Microsoft Active Directory
-
-**IAM Identity Center** - AWS Single Sign-On (formerly known as  AWS SSO)
-
-- SSO for AWS and cloud applications
-
-## Desktop & End User Computing
-
-**Amazon WorkSpaces** - Desktop as a Service (DaaS)
-
-- Virtual Desktop Infrastructure, requires client app
-
-**AppStream 2.0** - Web-based streaming workspace
-
-## IoT & Mobile
-
-**AWS IoT Core** - connect IoT devices to AWS Cloud
-
-**AppSync** - GraphQL service for mobile & web apps with real-time data sync
-
-**Amplify** - development platform similar to Google Firebase
-
-## Development Tools
-
-**AWS Application Composer** - Drag and drop IaC tool
-
-- Works with CloudFormation
-
-**Device Farm** - test apps on real browsers and mobile devices
-
-**AWS Backup** - centralized backup management for AWS services
-
-**Amazon CodeGuru** - automated code review and profiling
-
-## Security Tools
-
-**AWS Security Hub:**
-
-- Central security tool across AWS accounts
-
-**Amazon Detective** - deeper security analysis integrating Macie, GuardDuty, and Security Hub
-
-**AWS Abuse Team** - report abusive activities
-
-### Root User Privileges
-
-Root account has complete access to all AWS services and resources
-
-## Monitoring & Logging
-
-- **CloudTrail** - Logs AWS account API activity
-- **CloudWatch** - Logs, metrics, and alarms
-- **EventBridge** - Event-driven automation and serverless event bus
-- **AWS Health Dashboard** - Account health and service issues
-
-## AWS Well-Architected Framework
-
-**Six Pillars:**
+Notes:
+
+- The policy language version is `2012-10-17`.
+- Identity-based policies usually omit `Principal`; resource-based policies use `Principal`.
+- JSON does not allow comments, so do not put `//` comments in a real policy.
+- Explicit `Deny` overrides `Allow`.
+
+Access methods: Management Console, AWS CLI, AWS SDKs, and CloudShell. CLI and SDK requests use access keys or
+temporary credentials; prefer roles over long-lived keys.
+
+## Compute
+
+### EC2
+
+- Virtual servers with configurable CPU, memory, storage, networking, and security groups.
+- Instance types are grouped by use case: general purpose, compute optimized, memory optimized, storage optimized,
+  accelerated computing.
+- Bootstrapping can be done with user data.
+- **Security group**: instance-level virtual firewall; stateful; allows only specified inbound traffic by default and
+  allows all outbound traffic by default.
+- SSH access from macOS/Linux/Windows 10+ or EC2 Instance Connect; Session Manager provides browser/CLI access without
+  opening SSH ports.
+
+### EC2 pricing
+
+- **On-Demand**: pay by the hour/second with no long-term commitment.
+- **Reserved Instances / Savings Plans**: commit for 1 or 3 years for lower cost.
+- **Spot Instances**: spare capacity at a discount; can be interrupted.
+- **Dedicated Hosts / Dedicated Instances**: physical isolation.
+- **Capacity Reservations**: reserve capacity in a specific AZ.
+
+### Containers and serverless compute
+
+- **ECS**: run containers; can use EC2 capacity.
+- **Fargate**: serverless container compute; no EC2 instances to manage.
+- **ECR**: managed container image registry.
+- **EKS**: managed Kubernetes.
+- **Lambda**: serverless functions triggered by events; no servers to manage.
+- **Batch**: managed batch processing for jobs.
+- **Lightsail**: simplified compute for smaller workloads.
+- **Elastic Beanstalk**: PaaS for deploying applications without managing infrastructure.
+- **Auto Scaling + ELB**: scale instances and distribute traffic. ALB is Layer 7; NLB is Layer 4.
+
+## Storage
+
+### EBS
+
+- Block storage volumes attached to EC2 in the same Availability Zone.
+- Volumes can be snapshotted for backup and copied across Regions.
+- **EC2 Instance Store**: temporary, physically attached storage; data is lost if the instance stops or host fails.
+
+### S3
+
+- Object storage with a globally unique bucket name and objects stored by key.
+- Single-object limit is 5 TB; objects larger than 5 GB require multipart upload.
+- Access control: block public access, bucket policies, IAM policies, and (legacy) ACLs.
+- Versioning protects against accidental deletion and supports rollback.
+- Replication: Cross-Region Replication (CRR) and Same-Region Replication (SRR).
+- Encryption: server-side and client-side encryption options.
+- Transfer acceleration uses edge locations for faster uploads.
+- Storage classes include S3 Standard, Standard-IA, One Zone-IA, Intelligent-Tiering, Glacier options, and Express One
+  Zone.
+
+### File and hybrid storage
+
+- **EFS**: managed shared file storage for Linux; mounts across EC2 instances and AZs.
+- **FSx**: managed file systems for Windows (FSx for Windows File Server), Lustre, NetApp, and OpenZFS.
+- **Storage Gateway**: hybrid integration for file, volume, and tape gateways.
+- **Snow family**: physical devices for offline data migration and edge computing.
+
+## Databases
+
+- **RDS**: managed relational databases; handles patching, backups, and failover. Multi-AZ is for high availability;
+  read replicas are for read scaling.
+- **Aurora**: AWS-built, MySQL/PostgreSQL-compatible; serverless option available.
+- **DynamoDB**: serverless NoSQL key-value/document database; DAX for caching; Global Tables for multi-Region.
+- **Redshift**: managed columnar data warehouse for analytics (OLAP).
+- **ElastiCache**: managed Redis/Memcached caching.
+- **DocumentDB**: MongoDB-compatible document database.
+- **Neptune**: graph database.
+- **Timestream**: time-series database.
+- **Athena**: query data in S3 with SQL.
+- **Glue**: serverless ETL and data catalog.
+- **EMR**: managed Hadoop/Spark big-data processing.
+- **DMS**: database migration; supports homogeneous and heterogeneous migrations.
+- **QuickSight**: business intelligence dashboards.
+
+## Networking
+
+### VPC
+
+- A logically isolated network within a Region, divided into subnets across Availability Zones.
+- Public subnets route to an Internet Gateway; private subnets use a NAT Gateway or NAT instance for outbound internet
+  access.
+- **Security group**: stateful, instance-level firewall.
+- **Network ACL (NACL)**: stateless, subnet-level firewall with allow and deny rules.
+- **VPC Flow Logs**: capture IP traffic information for VPCs, subnets, or network interfaces.
+- **VPC peering**: connect two VPCs; not transitive.
+- **VPC endpoint**: private access to supported AWS services. Gateway endpoints support S3 and DynamoDB; interface
+  endpoints support most other services.
+- **AWS PrivateLink**: private connectivity to services across VPCs/accounts.
+- **Site-to-Site VPN**: encrypted connection over the public internet.
+- **Direct Connect**: dedicated private physical connection.
+- **Transit Gateway**: hub connecting many VPCs and on-premises networks.
+
+### Edge and DNS
+
+- **Route 53**: managed DNS; routing policies include simple, weighted, latency, failover, geolocation, and multivalue.
+- **CloudFront**: content delivery network (CDN); caches content at edge locations; use Origin Access Control for S3
+  origins.
+- **Global Accelerator**: routes TCP/UDP traffic through AWS edge locations without caching.
+- **S3 Transfer Acceleration**: faster S3 uploads/downloads through edge locations.
+- **WAF**: Layer 7 firewall for CloudFront, ALB, API Gateway, and AppSync.
+- **Shield**: DDoS protection; Shield Standard is included, Shield Advanced adds enhanced protections and support.
+
+## Integration and Management
+
+- **SQS**: managed message queues; decouples producers and consumers.
+- **SNS**: publish/subscribe notifications.
+- **EventBridge**: event bus and event-driven automation.
+- **Kinesis**: real-time data streaming.
+- **Amazon MQ**: managed message broker for existing protocols such as AMQP and MQTT.
+- **Step Functions**: serverless workflow orchestration.
+- **CloudFormation**: infrastructure as code using templates.
+- **CDK**: define infrastructure in programming languages and synthesize CloudFormation.
+- **Systems Manager**: manage EC2 and on-premises systems; includes Session Manager and Parameter Store.
+- **CloudWatch**: metrics, logs, alarms, and dashboards.
+- **CloudTrail**: audit logs of AWS API activity.
+- **AWS Config**: track resource configuration changes and compliance.
+- **Trusted Advisor**: recommendations for cost, security, performance, and limits.
+- **AWS Health Dashboard**: service health and account-specific events.
+- **AWS Organizations**: centralized account management, consolidated billing, and service control policies (SCPs).
+- **Control Tower**: set up and govern multi-account environments.
+- **RAM**: share resources across accounts.
+
+## Security and Compliance
+
+- **GuardDuty**: threat detection using AWS logs and machine learning.
+- **Inspector**: vulnerability assessment for workloads and container images.
+- **Macie**: discover and classify sensitive data such as PII in S3.
+- **Security Hub**: central security findings and posture view across accounts.
+- **Detective**: investigate security findings and activity.
+- **KMS**: managed encryption keys; supports customer-managed and AWS-managed keys.
+- **CloudHSM**: dedicated hardware security modules for key management.
+- **ACM**: provision and manage SSL/TLS certificates.
+- **Secrets Manager**: store and rotate secrets such as database credentials.
+- **Artifact**: access AWS compliance reports and agreements.
+- **Network Firewall**: managed network firewall for VPC traffic.
+- **Firewall Manager**: centrally manage firewall rules across accounts.
+
+AWS publishes a penetration testing policy; check the current policy before testing. Unauthorized testing is not
+allowed.
+
+## AI and Application Services
+
+- **Rekognition**: image and video analysis.
+- **Transcribe**: speech-to-text.
+- **Polly**: text-to-speech.
+- **Translate**: language translation.
+- **Comprehend**: natural-language processing.
+- **Lex**: conversational interfaces/chatbots.
+- **Textract**: document text and data extraction.
+- **Kendra**: intelligent enterprise search.
+- **Personalize**: real-time recommendations.
+- **SageMaker**: build, train, and deploy machine-learning models.
+- **Bedrock**: managed foundation-model access.
+- **AppSync**: managed GraphQL APIs with real-time data sync.
+- **Amplify**: application development platform.
+- **IoT Core**: connect IoT devices to AWS.
+- **WorkSpaces / AppStream 2.0**: virtual desktops and streaming applications.
+
+## Pricing, Billing, and Support
+
+### Pricing fundamentals
+
+- Pay for what you use.
+- Pay less when you reserve capacity or commit to usage.
+- Pay less as usage grows due to economies of scale.
+- Common cost drivers: compute time, storage amount, and outbound data transfer.
+- The AWS Pricing Calculator estimates costs before deployment.
+
+### Cost management tools
+
+- **Billing dashboard**: account-level cost summary.
+- **Cost Explorer**: analyze and visualize spending.
+- **AWS Budgets**: alerts and actions when spending or usage crosses thresholds.
+- **Cost and Usage Reports**: detailed billing reports.
+- **Cost Allocation Tags**: AWS-generated tags (prefix `aws:`) and user-defined tags (prefix `user:`).
+- **Savings Plans**: flexible pricing commitments; compare with Reserved Instances before choosing.
+- **Consolidated Billing**: combine accounts in AWS Organizations for aggregated billing and volume discounts.
+
+Free-tier offers and credits are time-limited and change over time; verify current terms on AWS.
+
+Support plans vary in response times and features; check the current AWS Support plan documentation. AWS Trusted
+Advisor and Support Center are common exam topics.
+
+## Well-Architected Framework and Cloud Adoption
+
+### Well-Architected pillars
 
 1. Operational Excellence
 2. Security
 3. Reliability
 4. Performance Efficiency
-5. Cost Optimisation
+5. Cost Optimization
 6. Sustainability
 
-**OSR PCS** (mnemonic)
+### Cloud Adoption Framework (CAF) perspectives
 
-## Cloud Adoption Framework
+1. Business
+2. People
+3. Governance
+4. Platform
+5. Security
+6. Operations
 
-**Perspectives:**
-
-1. Business Perspective
-2. People Perspective
-3. Governance Perspective
-4. Platform Perspective
-5. Security Perspective
-6. Operations Perspective
-
-### Domain Focus
+### CAF domains
 
 - Technology
 - Process
 - Organization
 - Product
+
+## Quick Comparisons
+
+- **Security group vs NACL**: stateful vs stateless; instance vs subnet; allow-only vs allow/deny.
+- **RDS Multi-AZ vs read replica**: failover/availability vs read scaling.
+- **CloudFront vs Global Accelerator**: caching/CDN vs TCP/UDP acceleration without caching.
+- **S3 vs EBS vs EFS**: object storage vs block storage vs shared file storage.
+- **IAM user vs role**: long-term identity vs temporary credentials.
+- **SQS vs SNS vs EventBridge**: queue vs pub/sub vs event bus.

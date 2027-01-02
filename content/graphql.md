@@ -2,23 +2,26 @@
 
 ## Practical definition
 
-- GraphQL is a specification describes
-- specific endpoint and http verb (i.e. POST) over HTTP
-- structural JSON object in body to fetch or manipulate data
+- GraphQL is a specification for describing and querying APIs with a typed schema.
+- An API is typically exposed at one HTTP endpoint. Queries are commonly sent with `POST`; `GET` can be used for
+  read-only queries.
+- The request body is JSON containing `query`, optional `variables`, and optional `operationName`.
 
-## What others protocol does not specify
+## What other protocols do not specify
 
-- It provides a concept `subscription` to stream real-time data
+- GraphQL defines `subscription` operations for streaming real-time updates.
 
 ## How it is different from other ways
 
-- schema is always required
-- Based on the schema it can generate the API specification
+- A schema is required and acts as the API contract.
+- The schema supports strong typing, validation, and tooling such as autocomplete and generated types.
 
 ## Introspection
 
-- provide a way to get resolvers, parameters & response (aka OpenAPI)
-- SDL (Schema Definition Language)
+- Introspection queries return the schema's type system: types, fields, arguments, directives, and deprecation
+  information.
+- Introspection does **not** expose resolver implementations or backend response data.
+- SDL (Schema Definition Language) is the human-readable syntax for a schema.
 
 ```graphql
 type Book {
