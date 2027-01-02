@@ -1,0 +1,5 @@
+.obsidian/
+.cloudflare/
+.quartz-cache/
+node_modules/
+public/

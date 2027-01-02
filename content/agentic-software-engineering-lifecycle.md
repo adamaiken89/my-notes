@@ -169,12 +169,17 @@ Then 回 401，不發出 token
 2. **輸出紀錄**：指令的原始輸出、覆蓋率百分比；UI 則需要截圖／追蹤記錄。
 3. **事先訂明的目標值**：例如「全部驗收條件通過」「覆蓋率 ≥80%」「p95 < 300ms」。達不到就是失敗，不作辯解。
 4. **重現指令**：一條指令，第二個人重跑能得到同樣結果。
-5. **存放**：`evidence/<change>/stage-N/` 放原始檔案（stdout/stderr、覆蓋率報告、截圖）；成果模板記錄路徑，不要貼整段日誌到 Markdown；原封不動，不加工，不截短。保留至驗收完成後可刪 — 要重審就照重現指令再跑。
-6. **成果存放**：每個改動一個資料夾 `changes/<change>/stage-N-<名>.md`（`stage-1-goal.md`、`stage-2-requirement.md`、`stage-3-acceptance.md`、`stage-4-plan.md`、`stage-5-implementation.md`、`stage-6-evidence.md`、`stage-7-review.md`）；每份開頭用附錄實例示範的成果格式，正文是該階段內容；原始證據照舊放在 `evidence/<change>/stage-N/`。
+5. **存放**：`evidence/<change>/stage-N/` 放原始檔案（stdout/stderr、覆蓋率報告、截圖）；成果模板記錄路徑，不要貼整段日誌到 Markdown；原封不動，不加工，不截短。
+   保留至驗收完成後可刪 — 要重審就照重現指令再跑。
+6. **成果存放**：每個改動一個資料夾 `changes/<change>/stage-N-<名>.md`（`stage-1-goal.md`、`stage-2-requirement.md`、
+   `stage-3-acceptance.md`、`stage-4-plan.md`、`stage-5-implementation.md`、`stage-6-evidence.md`、`stage-7-review.md`）；
+   每份開頭用附錄實例示範的成果格式，正文是該階段內容；原始證據照舊放在 `evidence/<change>/stage-N/`。
 
 證據本身也需要防偽，因為 AI 代理有動機會令燈號好看，而不是令成品正確。所以三條規則：證據必須是**原始指令輸出**，不是代理轉述；重現指令由**人或 CI 重跑一次**才算數；驗收條件↔測試矩陣要抽查，確認測試真的有斷言那條驗收條件。
 
-這套標準假設你對程式碼庫有基本理解 — 至少知道驗收條件寫在哪裡、測試在哪裡執行。但新工作階段或新人沒有這個基礎，這就是 [程式碼庫理解與認知負荷](./codebase-understanding-cognitive-load.md) 要補足的部分；提示詞／上下文的準備與維護見 [提示詞／上下文工程](./prompt-context-engineering.md)。
+這套標準假設你對程式碼庫有基本理解 — 至少知道驗收條件寫在哪裡、測試在哪裡執行。但新工作階段或新人沒有這個基礎，這就是
+[程式碼庫理解與認知負荷](./codebase-understanding-cognitive-load.md) 要補足的部分；提示詞／上下文的準備與維護見
+[提示詞／上下文工程](./prompt-context-engineering.md)。
 
 ---
 
@@ -236,13 +241,13 @@ Then 回 401，不發出 token
 
 | 階段                 | 成果                   | 要點                                                                                                                                                          | 燈號 |
 | -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1 目標               | 一頁目標               | 目標：錯密碼登入必須被拒、不發出 token。可量度：錯密碼 → HTTP 401、回應內容沒有 token、沒有新工作階段                                                         | 🟢    |
-| 2 需求與範圍         | 範圍內／範圍外         | 只做 POST /login 錯誤路徑；速率限制、鎖定帳號屬範圍外。拉取 login handler 及現有測試；釘住：不改 DB schema                                                    | 🟢    |
-| 3 驗收規格           | 驗收條件清單＋測試計劃 | 驗收條件 1：假設已註冊用戶／當錯密碼 POST /login／則回 401 且不發出 token（單元＋整合）；驗收條件 2：正確密碼仍回 200 並發出 token（回歸）                    | 🟢    |
-| 4 實作方案           | 實作方案               | 控制器不直接接觸資料庫，經 authService；替代方案：用中介軟件做 — 不合適，因為這是業務規則，不是橫切關注點；邊界：控制器只注入服務層                           | 🟢    |
-| 5 實作               | 程式碼＋測試           | 修改 authController.ts、authService.ts、新增測試；lint、型別檢查、sonar、架構護欄全部通過；0 個模擬物件。證據放 `evidence/login-401/stage-5/`（機器數字為準） | 🟢    |
-| 6 端到端測試與證據   | 驗收條件↔測試矩陣      | 驗收條件 1 → 測試（2 條）→ 通過；驗收條件 2 → 通過；覆蓋率例：login 路徑 100%。證據放 `evidence/login-401/stage-6/`                                           | 🟢    |
-| 7 人工驗收與實際操作 | 人驗收                 | 由人試一次：錯密碼 → 401 沒有 token；正確密碼 → 200。剩餘風險：沒有速率限制（範圍外）。驗收完成                                                               | 🟢    |
+| 1 目標               | 一頁目標               | 目標：錯密碼登入必須被拒、不發出 token。可量度：錯密碼 → HTTP 401、回應內容沒有 token、沒有新工作階段                                                         | 🟢   |
+| 2 需求與範圍         | 範圍內／範圍外         | 只做 POST /login 錯誤路徑；速率限制、鎖定帳號屬範圍外。拉取 login handler 及現有測試；釘住：不改 DB schema                                                    | 🟢   |
+| 3 驗收規格           | 驗收條件清單＋測試計劃 | 驗收條件 1：假設已註冊用戶／當錯密碼 POST /login／則回 401 且不發出 token（單元＋整合）；驗收條件 2：正確密碼仍回 200 並發出 token（回歸）                    | 🟢   |
+| 4 實作方案           | 實作方案               | 控制器不直接接觸資料庫，經 authService；替代方案：用中介軟件做 — 不合適，因為這是業務規則，不是橫切關注點；邊界：控制器只注入服務層                           | 🟢   |
+| 5 實作               | 程式碼＋測試           | 修改 authController.ts、authService.ts、新增測試；lint、型別檢查、sonar、架構護欄全部通過；0 個模擬物件。證據放 `evidence/login-401/stage-5/`（機器數字為準） | 🟢   |
+| 6 端到端測試與證據   | 驗收條件↔測試矩陣      | 驗收條件 1 → 測試（2 條）→ 通過；驗收條件 2 → 通過；覆蓋率例：login 路徑 100%。證據放 `evidence/login-401/stage-6/`                                           | 🟢   |
+| 7 人工驗收與實際操作 | 人驗收                 | 由人試一次：錯密碼 → 401 沒有 token；正確密碼 → 200。剩餘風險：沒有速率限制（範圍外）。驗收完成                                                               | 🟢   |
 
 整體：全部階段綠燈 = **完成交付**（任何階段仍是紅／黃都未完成）。
 
@@ -270,7 +275,7 @@ Then 回 401，不發出 token
 升級記錄：無
 ```
 
-**關卡燈號**
+#### 關卡燈號
 
 ```md
 階段：5  迭代：1
@@ -293,8 +298,9 @@ Then 回 401，不發出 token
 
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack) — 以劇本、技能、驗證、模型路由實踐嚴謹的 AI 代理工程。她寫道：
 
-  > "there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first."
-
+  > "there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty
+  > slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first."
+  >
   > "pstack helps you write less, but higher quality code."
 
 - [verification-skill-example](https://github.com/poteto/verification-skill-example) — 項目本地驗證技能與行為層功能地圖：代理自己驅動、擷取證據、驗證。

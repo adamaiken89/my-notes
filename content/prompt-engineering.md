@@ -1,9 +1,12 @@
 # Prompt Engineering Skill — Idea Note
 
 ## Core idea
-A prompting workflow for requirement-first thinking. Before proposing any solution, frame the requirement, generate candidate ideas, compare them adversarially, and score how well the difference is understood.
+
+A prompting workflow for requirement-first thinking. Before proposing any solution, frame the requirement, generate
+candidate ideas, compare them adversarially, and score how well the difference is understood.
 
 ## Why
+
 Agents jump to solutions too early. Requirement framing + explicit difference scoring forces understanding first.
 
 ## Workflow
@@ -27,7 +30,7 @@ Agents jump to solutions too early. Requirement framing + explicit difference sc
    - Rubric 0–4:
 
    | Score | Meaning |
-   |---|---|
+   | --- | --- |
    | 0 | No framing; jumps straight to a solution |
    | 1 | Restates surface request; misses constraints and assumptions |
    | 2 | Goal + constraints captured; some assumptions explicit; gaps listed |
@@ -79,8 +82,10 @@ Candidate A: "Rewrite README."
 Candidate B: "Add a getting-started tutorial."
 Candidate C: "Interview new hires about confusion points first."
 
-Grilling finds A/B assume docs are the real problem; C aligns better with an unstated diagnosis requirement. Score understanding gap before picking anything. Stop and ask user.
+Grilling finds A/B assume docs are the real problem; C aligns better with an unstated diagnosis requirement. Score
+understanding gap before picking anything. Stop and ask user.
 
 ## Next
+
 - Draft the note into the repo if wanted (location/path TBD).
 - Optionally turn it into an executable skill file later.

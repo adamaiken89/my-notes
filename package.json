@@ -1,0 +1,11 @@
+{
+  "name": "notes-2025",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "^1.4.0"
+  }
+}

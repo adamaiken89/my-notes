@@ -2,7 +2,8 @@
 
 ## What is Zustand?
 
-Zustand (German for "state") is a small, fast, and scalable state management solution for React. It is a simplified version of redux
+Zustand (German for "state") is a small, fast, and scalable state management solution for React. It is a simplified
+version of redux
 
 ### Quick Example
 
@@ -54,7 +55,8 @@ function Controls() {
 
 ### 1. Store Creation
 
-Zustand store is created using the `create` function. It takes a function that receives `set` (and optionally `get`) and returns the initial state and actions.
+Zustand store is created using the `create` function. It takes a function that receives `set` (and optionally `get`) and
+returns the initial state and actions.
 
 ```typescript
 const useCountStore = create<State & Actions>()((set, get) => ({
@@ -71,7 +73,8 @@ const useCountStore = create<State & Actions>()((set, get) => ({
 
 ### 2. Selectors
 
-Selectors allow you to subscribe to specific parts of the store, preventing unnecessary re-renders when unrelated state changes.
+Selectors allow you to subscribe to specific parts of the store, preventing unnecessary re-renders when unrelated state
+changes.
 
 ```typescript
 // ✅ Good: Only subscribes to count
@@ -159,11 +162,14 @@ const increment = () => useCountStore.getState().increment()
 
 `() => useCountStore.getState().increment()` expression creates a **new arrow function every render**. This causes:
 
-- **Broken memoization** — if passed to a `React.memo` child, the child re-renders because the prop (the new function) changes every time
+- **Broken memoization** — if passed to a `React.memo` child, the child re-renders because the prop (the new function)
+  changes every time
 - **Spurious effect re-runs** — if used in `useEffect`/`useCallback` dependencies, the effect fires on every render
-- **Unnecessary child work** — even without memo, any component receiving the function as a prop allocates and garbage-collects the closure each frame
+- **Unnecessary child work** — even without memo, any component receiving the function as a prop allocates and
+  garbage-collects the closure each frame
 
-selector form `useCountStore((s) => s.increment)` returns the **same function reference** that was defined in the store creator, so it's stable for the entire lifetime of the store (unless the store itself replaces the action).
+selector form `useCountStore((s) => s.increment)` returns the **same function reference** that was defined in the store
+creator, so it's stable for the entire lifetime of the store (unless the store itself replaces the action).
 
 ### 3. Using Immer for Complex Updates
 
@@ -212,16 +218,20 @@ set(newState, { replace: true })
 ### 5. When to use `get()` / `getState()`
 
 - **Inside the store definition (`create((set, get) => ...)`)**
-  - Use `get()` when an action needs the *latest* state snapshot, especially for logic that depends on current values or runs asynchronously (to avoid stale closures).
+  - Use `get()` when an action needs the *latest* state snapshot, especially for logic that depends on current values or
+    runs asynchronously (to avoid stale closures).
   - Example: `const count = get().count` before deciding how to `set`.
 
 - **Outside React (vanilla code, services, utilities)**
-  - Use `useStore.getState()` (or `store.getState()` for vanilla stores) in non-React modules: API clients, event handlers, WebSocket callbacks, logging, etc.
+  - Use `useStore.getState()` (or `store.getState()` for vanilla stores) in non-React modules: API clients, event
+    handlers, WebSocket callbacks, logging, etc.
   - This gives you the current state without subscribing anything to updates.
 
 - **Inside React components (rarely)**
-  - For rendering UI, **do not** rely on `getState()` because it doesn't subscribe the component to updates. Prefer `useStore((state) => state.someField)` or generated selectors.
-  - Only reach for `getState()` in components for true one-off reads where you explicitly don’t want re-renders (which is uncommon).
+  - For rendering UI, **do not** rely on `getState()` because it doesn't subscribe the component to updates. Prefer
+    `useStore((state) => state.someField)` or generated selectors.
+  - Only reach for `getState()` in components for true one-off reads where you explicitly don’t want re-renders (which
+    is uncommon).
 
 ## Advanced Patterns
 
@@ -270,7 +280,8 @@ function Component() {
 
 ### Pattern 2: Slice Pattern
 
-slice pattern allows you to split a large store into smaller, manageable pieces. Each slice is a function that receives `set` and `get` and returns a partial store.
+slice pattern allows you to split a large store into smaller, manageable pieces. Each slice is a function that receives
+`set` and `get` and returns a partial store.
 
 **Benefits:**
 
@@ -792,16 +803,20 @@ const unsubscribe = useStore.subscribe((state) => {
 ### `set` Gotchas
 
 - **Always return an object:** `set((state) => ({ count: state.count + 3 }))` — returning a bare value is a no-op
-- **Don't use `async` updaters:** `set(async (state) => ({ ... }))` doesn't work — do the async work outside `set`, then call `set` with the result
+- **Don't use `async` updaters:** `set(async (state) => ({ ... }))` doesn't work — do the async work outside `set`, then
+  call `set` with the result
 - **`set` only sets state:** use it to update values, not to call other store actions (call those directly)
-- **Don't put promises in state:** resolve async data before calling `set`; storing a pending Promise breaks serialization and selectors
-- **`set` is synchronous but re-renders are batched:** React may batch multiple `set` calls into a single render — rely on `get()` if you need the absolute latest state in a subsequent action
+- **Don't put promises in state:** resolve async data before calling `set`; storing a pending Promise breaks
+  serialization and selectors
+- **`set` is synchronous but re-renders are batched:** React may batch multiple `set` calls into a single render — rely
+  on `get()` if you need the absolute latest state in a subsequent action
 
 ## Zustand vs Signals
 
 ### Preact Signals in React
 
-Signals (via `@preact/signals-react`) take a different approach: **fine-grained reactivity at the value level**, not the component level.
+Signals (via `@preact/signals-react`) take a different approach: **fine-grained reactivity at the value level**, not the
+component level.
 
 ```typescript
 // Signals approach
@@ -865,15 +880,21 @@ const doubled = new Signal.Computed(() => count.get() * 2)
 new Signal.Effect(() => console.log('count:', count.get()))
 ```
 
-This is **not a direct user-facing API** — it's designed for frameworks to build upon. Think of it like Promises: you rarely write `new Promise((resolve) => ...)` directly when using async/await. Similarly, React/Zustand/etc. would adopt TC39 signals under the hood.
+This is **not a direct user-facing API** — it's designed for frameworks to build upon. Think of it like Promises: you
+rarely write `new Promise((resolve) => ...)` directly when using async/await. Similarly, React/Zustand/etc. would adopt
+TC39 signals under the hood.
 
-**What changes for Zustand users?** Probably nothing directly. Zustand could internally use `Signal.State` for its store to achieve better interop, but the API you write (`create`, `set`, `get`) stays the same.
+**What changes for Zustand users?** Probably nothing directly. Zustand could internally use `Signal.State` for its store
+to achieve better interop, but the API you write (`create`, `set`, `get`) stays the same.
 
 ### When to use which
 
-- **Zustand** — global app state, cross-component shared state, state with side-effect middleware (persist, devtools), vanilla JS modules
-- **Signals** — high-frequency updates (animations, real-time data), you want automatic fine-grained reactivity, building a new project that can use the Babel transform
-- **Both** — not uncommon. A signal-based derived value can read from a Zustand store via `subscribe`, and Zustand actions can write to signals.
+- **Zustand** — global app state, cross-component shared state, state with side-effect middleware (persist, devtools),
+  vanilla JS modules
+- **Signals** — high-frequency updates (animations, real-time data), you want automatic fine-grained reactivity,
+  building a new project that can use the Babel transform
+- **Both** — not uncommon. A signal-based derived value can read from a Zustand store via `subscribe`, and Zustand
+  actions can write to signals.
 
 ---
 
@@ -920,7 +941,8 @@ ws.onmessage = (event) => {
 }
 ```
 
-Signals can do this too (.value outside React), but Preact Signals for React needs the component to call `useSignals()` or use the Babel transform to track dependencies.
+Signals can do this too (.value outside React), but Preact Signals for React needs the component to call `useSignals()`
+or use the Babel transform to track dependencies.
 
 #### 3. Selector-Based Re-render Control
 
@@ -950,7 +972,8 @@ const [name, theme] = useStore(
 )
 ```
 
-Compare to signals where `.value` reads are auto-tracked — convenient but can be surprising when you read a signal inside a callback or an `effect()` and unintentionally subscribe to it.
+Compare to signals where `.value` reads are auto-tracked — convenient but can be surprising when you read a signal
+inside a callback or an `effect()` and unintentionally subscribe to it.
 
 #### 4. Middleware Ecosystem
 
@@ -1101,7 +1124,8 @@ useAuthStore.subscribe(
 )
 ```
 
-With signals, you'd create a `computed(() => ...)` that reads from both — auto-tracking handles the cross-store dependency for free.
+With signals, you'd create a `computed(() => ...)` that reads from both — auto-tracking handles the cross-store
+dependency for free.
 
 #### 4. Selectors Break with Destructuring / Rest
 
@@ -1150,11 +1174,13 @@ function useData() {
 }
 ```
 
-Zustand's docs explicitly recommend **TanStack Query for server state** and Zustand for client state. Signals don't solve this either — you'd still reach for TanStack Query or a similar tool.
+Zustand's docs explicitly recommend **TanStack Query for server state** and Zustand for client state. Signals don't
+solve this either — you'd still reach for TanStack Query or a similar tool.
 
 #### 6. No Context-Like Scoping (Without Extra Work)
 
-Zustand stores are global singletons. To get scoped instances (e.g., one store per form, per feature, per user session), you must use React Context:
+Zustand stores are global singletons. To get scoped instances (e.g., one store per form, per feature, per user session),
+you must use React Context:
 
 ```typescript
 // Scoped Zustand store with Context
@@ -1185,7 +1211,8 @@ const useFormStore = (selector) => {
 }
 ```
 
-With signals, you can scope them by declaring them in the right closure/module — no Context needed. But for React, you'd still need some mechanism to tie signal lifecycle to component lifecycle.
+With signals, you can scope them by declaring them in the right closure/module — no Context needed. But for React, you'd
+still need some mechanism to tie signal lifecycle to component lifecycle.
 
 ---
 
@@ -1206,8 +1233,10 @@ With signals, you can scope them by declaring them in the right closure/module �
 | Ecosystem maturity | Battle-tested (5+ years) | Evolving | Zustand |
 | TC39 future proof | Adapter possible | Language-native | Signals |
 
-**Bottom line:** Zustand is the pragmatic choice today for most React apps — zero-config, tiny, works everywhere, and pairs perfectly with TanStack Query.
-Signals offer a more elegant reactivity model but require Babel transforms and are still maturing in the React ecosystem. Once TC39 signals land natively and React adopts them, the landscape may shift — but that's years away.
+**Bottom line:** Zustand is the pragmatic choice today for most React apps — zero-config, tiny, works everywhere, and
+pairs perfectly with TanStack Query.
+Signals offer a more elegant reactivity model but require Babel transforms and are still maturing in the React
+ecosystem. Once TC39 signals land natively and React adopts them, the landscape may shift — but that's years away.
 
 ## Resources
 

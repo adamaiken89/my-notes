@@ -196,7 +196,6 @@ Engineers focus on server side persistent layer to build than frontend, while us
 - clear instruction
 - fast response
 
-
 Another extreme, building frontend is painful, code quality is poor, modern frontend codebase is event-driven.
 It requires need better, smarter and more efficient tool to verify the work
 The automated tests are still not common to cover most requirements. And they are slow compared to backend work

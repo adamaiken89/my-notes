@@ -21,7 +21,8 @@ Emphasis: what objects **contain** (data + methods). Structure and reuse.
 - Encapsulation - bundle data + methods that operate on it; restrict direct state access from outside
 - Abstraction - hide implementation details; expose only essential interface (what, not how)
 - Inheritance - reuse existing functionality available without affecting existing business rules
-- Polymorphism - same interface, different behaviour; child class can replace parent without changing caller (enables Level 2 contract reuse)
+- Polymorphism - same interface, different behaviour; child class can replace parent without changing caller (enables
+  Level 2 contract reuse)
 
 ### By Interactions
 
@@ -126,7 +127,8 @@ See [Java Guidelines](./java-guidelines.md) for Java-specific method conventions
   - (Book) [Clean Code](https://www.oreilly.com/library/view/clean-code-a/9780136083238)
   - (Book) [99 Bottles of OOP (Ruby Version)](https://sandimetz.com/99bottles), 2nd Edition
   - (Book) [Practical Object-Oriented Design, An Agile Primer Using Ruby, 2nd Edition](https://www.poodr.com)
-  - (Book) [Simple Object-Oriented Design: Create Clean, Maintainable Applications](https://www.goodreads.com/book/show/211990834) by Mauricio Aniche (Goodreads: 4.3/5)
+  - (Book) [Simple Object-Oriented Design](https://www.goodreads.com/book/show/211990834) by Mauricio Aniche
+    (Goodreads: 4.3/5)
   - Simple Object Design
   - Object Design Style Guide
 
