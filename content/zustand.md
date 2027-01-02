@@ -488,28 +488,17 @@ const { count, text } = useStore(
 
 ### 2. Stale Closure
 
-在 async 邊界前捕捉狀態快照、之後寫回，會覆蓋較新的更新。
+在 async 邊界前捕捉狀態快照、之後寫回，會覆蓋期間較新的更新。用函式更新，讓 `set` 執行時才讀取最新狀態：
 
 ```typescript
-// 壞：捕捉當下 count，timeout 後覆蓋期間的更新
-const incrementLater = () => {
-  const currentCount = get().count;
-  setTimeout(() => {
-    set({ count: currentCount + 1 });
-  }, 1000);
-};
-```
-
-解法：使用函式更新讓 `set` 讀取最新狀態；`get()` 只用在需要立即讀取或判斷時。
-
-```typescript
-// 好：timeout 執行時讀取最新 count
 const incrementLater = () => {
   setTimeout(() => {
     set((state) => ({ count: state.count + 1 }));
   }, 1000);
 };
 ```
+
+`get()` 只用在需要立即讀取或判斷時；不要在 async 前捕捉狀態後寫回。
 
 ### 3. 過度訂閱
 
